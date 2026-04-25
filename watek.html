@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wątek — SieczkaCity 2.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script src="shared.js"></script>
+<link rel="stylesheet" href="theme.css">
+<style>
+  .thread-head {
+    padding: 22px 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 16px;
+  }
+  .thread-head .tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; font-size: 12px; }
+  .thread-head .tag { padding: 3px 10px; border-radius: 999px; background: var(--surface-2); color: var(--text-dim); font-weight: 600; }
+  .thread-head .tag.accent { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; }
+  .thread-head h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; margin: 0 0 10px; line-height: 1.25; }
+  .thread-head .author-row { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text-dim); margin-top: 14px; }
+  .th-ava { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 13px; }
+  .th-ava + div strong { color: var(--text); }
+  .thread-body { padding: 18px 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 24px; }
+  .thread-body p { color: var(--text-dim); line-height: 1.7; font-size: 14px; margin: 0 0 12px; }
+  .thread-body p:last-child { margin-bottom: 0; }
+  .thread-body .op-actions { display: flex; gap: 14px; align-items: center; font-size: 12px; color: var(--text-dim); margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); }
+  .thread-body .op-actions .a { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; transition: color .15s; }
+  .thread-body .op-actions .a:hover { color: var(--accent); }
+  .thread-body .op-actions .a.active { color: var(--accent); }
+
+  .replies-head { display: flex; align-items: center; gap: 10px; margin: 4px 0 14px; font-size: 13px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; }
+  .replies-head::before, .replies-head::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .reply {
+    display: flex;
+    gap: 14px;
+    padding: 16px 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 10px;
+  }
+  .reply .r-ava { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 13px; flex-shrink: 0; }
+  .reply .r-body { flex: 1; min-width: 0; }
+  .reply .r-meta { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-dim); margin-bottom: 6px; flex-wrap: wrap; }
+  .reply .r-meta strong { color: var(--text); font-size: 13px; }
+  .reply .r-lvl { padding: 1px 6px; border-radius: 4px; font-size: 10px; font-weight: 700; background: var(--surface-2); color: var(--accent-2); }
+  .reply .r-text { color: var(--text); font-size: 14px; line-height: 1.6; }
+  .reply .r-reactions { display: flex; gap: 14px; margin-top: 10px; font-size: 12px; color: var(--text-dim); }
+  .reply .r-reactions .rx { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; transition: color .15s; }
+  .reply .r-reactions .rx:hover { color: var(--accent); }
+  .reply .r-reactions .rx.up.active { color: var(--success); }
+  .reply .r-reactions .rx.down.active { color: var(--danger); }
+
+  .reply-box {
+    padding: 16px 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-top: 18px;
+  }
+  .reply-box .rb-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .reply-box .rb-head .me-ava { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 12px; }
+  .reply-box .rb-head .me-label { font-size: 13px; color: var(--text-dim); }
+  .reply-box .rb-head .me-label strong { color: var(--text); }
+  .reply-box textarea {
+    width: 100%;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    padding: 12px 14px;
+    font-family: inherit;
+    font-size: 14px;
+    resize: vertical;
+    min-height: 90px;
+    line-height: 1.5;
+  }
+  .reply-box textarea:focus { outline: none; border-color: var(--accent); }
+  .reply-box .rb-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+  .reply-box .rb-tools { display: flex; gap: 6px; }
+  .reply-box .rb-tools button { background: var(--surface-2); border: 1px solid var(--border); color: var(--text-dim); width: 32px; height: 32px; border-radius: 8px; cursor: pointer; display: grid; place-items: center; transition: all .15s; }
+  .reply-box .rb-tools button:hover { color: var(--accent); border-color: var(--accent); }
+  .reply-box .btn-send { padding: 9px 18px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); border: 0; color: #fff; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .reply-box .btn-send:hover { filter: brightness(1.1); }
+  .reply-box .rb-hint { font-size: 11px; color: var(--text-dim); }
+
+  .back-link { display: inline-flex; align-items: center; gap: 6px; color: var(--text-dim); text-decoration: none; font-size: 13px; margin-bottom: 14px; transition: color .15s; }
+  .back-link:hover { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="container">
+  <div id="sc-layout"></div>
+
+  <a href="index.html" class="back-link"><i data-lucide="arrow-left"></i> Wróć do forum</a>
+
+  <div id="thread-host"></div>
+
+  <div class="replies-head" id="replies-count">Odpowiedzi</div>
+  <div id="replies-host"></div>
+
+  <div class="reply-box">
+    <div class="rb-head">
+      <div class="me-ava" id="me-ava">SI</div>
+      <div class="me-label">Odpowiadasz jako <strong id="me-name">Sieczka</strong></div>
+    </div>
+    <textarea id="reply-text" placeholder="Napisz odpowiedź... (Ctrl+Enter aby wysłać)"></textarea>
+    <div class="rb-actions">
+      <div class="rb-tools">
+        <button type="button" title="Pogrubienie"><i data-lucide="bold"></i></button>
+        <button type="button" title="Kursywa"><i data-lucide="italic"></i></button>
+        <button type="button" title="Kod"><i data-lucide="code"></i></button>
+        <button type="button" title="Link"><i data-lucide="link"></i></button>
+        <button type="button" title="Emotka" id="rb-emoji"><i data-lucide="smile"></i></button>
+        <button type="button" title="Obraz"><i data-lucide="image"></i></button>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="rb-hint">Markdown obsługiwany</span>
+        <button type="button" class="btn-send" id="reply-send"><i data-lucide="send-horizontal"></i> Odpowiedz</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  SC.renderBannerAndNav('forum');
+
+  const THREADS = {
+    '1': {
+      title: 'BTC przebił 120k — czy to szczyt cyklu czy dopiero początek?',
+      author: 'kryptomaniak', lvl: 42, time: '2h temu',
+      color: 'linear-gradient(135deg,#22d3ee,#3b82f6)', initials: 'KR',
+      tags: [{label: 'Krypto', cls: 'accent'}, {label: '🔥 Hot'}],
+      stats: { up: 47, down: 3, views: 412, bookmarks: 23 },
+      body: [
+        'Patrząc na on-chain metrics i MVRV ratio, wygląda że jeszcze mamy przestrzeń. Wrzucam analizę z ostatnich trzech halvingów — w każdym z nich szczyt wypadał 12-18 miesięcy po zdarzeniu. Obecnie jesteśmy gdzieś w środku tego okna.',
+        'Co mnie niepokoi to open interest na perpetualach — rekordowy, ale funding rates nadal neutralne. Historycznie takie sytuacje kończyły się albo violent squeezem w górę, albo korektą o 20-30%. Na co stawiacie?',
+        'Załączam też krótkie porównanie z cyklem 2021: wtedy po przebiciu ATH mieliśmy jeszcze 45% do góry w ciągu 3 miesięcy. Dzisiaj wszystko dzieje się szybciej, więc może być 15-25%. Ale to moje zdanie — ciekawy waszych kontrargumentów.'
+      ]
+    },
+    '2': {
+      title: 'Łańcuchy dostaw po 2022: co zmienił kryzys i czego nauczyliśmy się naprawdę',
+      author: 'docent_lodz', lvl: 88, time: '5h temu',
+      color: 'linear-gradient(135deg,#f59e0b,#ef4444)', initials: 'DL',
+      tags: [{label: 'Artykuł', cls: 'accent'}, {label: '📖 Longform · 12 min'}],
+      stats: { up: 93, down: 0, views: 1248, bookmarks: 67 },
+      body: [
+        'Po trzech latach od szczytu kryzysu w logistyce, czas na trzeźwą ocenę. Napisałem obszerny poradnik o resilience i just-in-case vs just-in-time. W skrócie: żadna z tych filozofii nie jest absolutna — każda firma musi znaleźć swój punkt równowagi.',
+        'Kluczowe wnioski: dywersyfikacja dostawców to minimum, ale bez mapowania drugiego i trzeciego szczebla to złudzenie bezpieczeństwa. Widziałem firmy które miały 3 dostawców, ale wszyscy kupowali od tej samej fabryki w Shenzhen.',
+        'Druga rzecz — buforowanie strategicznych komponentów wróciło do łask, ale tym razem z analityką, a nie intuicją. Digital twin + symulacja Monte Carlo dają zupełnie inne decyzje niż stare podejście "trzymamy 30 dni zapasu".'
+      ]
+    },
+    '3': {
+      title: 'Wymiana: mam duplikat Charizard ex z 151, szukam Mew ex',
+      author: 'pokefan_pl', lvl: 24, time: 'wczoraj',
+      color: 'linear-gradient(135deg,#84cc16,#22c55e)', initials: 'PF',
+      tags: [{label: 'Pokémon TCG', cls: 'accent'}],
+      stats: { up: 8, down: 0, views: 203, bookmarks: 4 },
+      body: [
+        'Stan mint, prosto z boostera. Zdjęcia robione w dziennym świetle, bez filtra. Priorytet wymiany nad sprzedażą — mam komplet serii 151 oprócz Mew ex i nie chce mi się kupować za 800 zł.',
+        'Łódź i okolice preferowane (mogę spotkanie w Manufakturze), ale jeśli ktoś jest zdecydowany to wysyłka też wchodzi w grę — paczkomatem, potwierdzenie zdjęciem przed zaklejeniem.',
+        'Otwarty też na wymianę za inne rare z Paldea Evolved lub Obsidian Flames. Piszcie na PW, chętnie pogadam.'
+      ]
+    },
+    '4': {
+      title: 'Kongestia w Singapurze — wraca temat z 2022?',
+      author: 'supplychain_nerd', lvl: 51, time: '3h temu',
+      color: 'linear-gradient(135deg,#0ea5e9,#14b8a6)', initials: 'SC',
+      tags: [{label: 'Logistyka', cls: 'accent'}],
+      stats: { up: 31, down: 0, views: 287, bookmarks: 12 },
+      body: [
+        'Dane z MarineTraffic pokazują 46 kontenerowców w kolejce. Najwięcej od 2 lat. Ktoś śledzi to z port side? Dostałem dzisiaj info od kontrahenta, że ETA przesuwają na +8 dni.',
+        'Jeśli to zostanie na dłużej, to znów zobaczymy freight rates w górę o 30-50% na trasach Asia-Europe. Pytanie czy to krótkoterminowy incydent (awaria sprzętu, strajki) czy strukturalny problem.',
+        'Rozmawiałem z kilkoma forwarderami — raczej obstawiają że 2-3 tygodnie i wróci do normy. Ale warto mieć plan B na wypadek eskalacji.'
+      ]
+    },
+    '5': {
+      title: 'Runda 7 rozstrzygnięta: "JIT is dead" vs "Supply chain copium"',
+      author: 'memelord_pl', lvl: 33, time: '6h temu',
+      color: 'linear-gradient(135deg,#ec4899,#f59e0b)', initials: 'ML',
+      tags: [{label: '⚔ Wojna na Memy', cls: 'accent'}, {label: '🔥'}],
+      stats: { up: 156, down: 2, views: 892, bookmarks: 41 },
+      body: [
+        'Szok — pokefan_pl wygrał 3:2. Podchodzicie pod jego koronę czy zostawiamy lidera? Głosowanie otwarte do niedzieli, zwycięzca bierze 500 SC z puli turniejowej.',
+        'Top 3 memów rundy: 1) "Kiedy CFO mówi że JIT to strategic excellence" — 234 głosów, 2) "Supply chain copium distribution chart" — 198 głosów, 3) "Kontenerowiec mood board" — 156 głosów.',
+        'Runda 8 startuje w poniedziałek, temat: "Fed vs reszta świata". Zapisy już otwarte w zakładce Wojna na Memy, max 3 submissions per subprofil.'
+      ]
+    },
+    '6': {
+      title: 'FastAPI + SSE dla real-time chatu — kompletny przykład z Redis',
+      author: 'fastapi_fan', lvl: 29, time: 'wczoraj',
+      color: 'linear-gradient(135deg,#a855f7,#6366f1)', initials: 'FF',
+      tags: [{label: 'Tech', cls: 'accent'}, {label: 'Poradnik'}],
+      stats: { up: 64, down: 1, views: 541, bookmarks: 38 },
+      body: [
+        'Zrobiłem wersję bez WebSocket bo czasem overkill. Szybciej niż myślałem, 200 concurrent bez problemu na jednym workerze. Stack: FastAPI + Redis Pub/Sub + EventSource po stronie frontu.',
+        'Najważniejsza sztuczka: keep-alive co 15 sekund w formie komentarza SSE (":ping\\n\\n"), inaczej nginx zabija połączenie po 60s. Druga rzecz — limit concurrent connections per client, bo bez tego jeden user z otwartymi 10 kartami zjada pulę.',
+        'Repo publiczne (link w komentarzu pierwszym), benchmarki w README. Jeśli ktoś ma podobny przykład na aiohttp, chętnie porównam performance.'
+      ]
+    },
+    '7': {
+      title: 'Półmaraton Łódź 2026 — kto startuje? Robimy ekipę SieczkaCity?',
+      author: 'matek_runner', lvl: 18, time: 'wczoraj',
+      color: 'linear-gradient(135deg,#fb923c,#ef4444)', initials: 'MK',
+      tags: [{label: 'Off-topic', cls: 'accent'}],
+      stats: { up: 22, down: 0, views: 178, bookmarks: 6 },
+      body: [
+        '13 września, trasa przez Manufakturę. Można się zapisać do końca czerwca, opłata 110 zł. Ja celuję w 1:45, więc raczej środek stawki.',
+        'Jeśli uzbieramy 5+ osób z forum, możemy zamówić koszulki z logiem SieczkaCity (mam znajomego w drukarni, zrobi za 35 zł/szt przy minimum 10 sztuk).',
+        'Kto jest chętny, piszcie w komentarzach wasze docelowe tempo. Możemy też zorganizować wspólny trening długi raz w tygodniu w Lagiewnikach.'
+      ]
+    },
+    '8': {
+      title: 'NBP tnie stopy o 50bp — kto to przewidział?',
+      author: 'docent_lodz', lvl: 88, time: '2 dni temu',
+      color: 'linear-gradient(135deg,#eab308,#f97316)', initials: 'DL',
+      tags: [{label: 'Makro', cls: 'accent'}],
+      stats: { up: 89, down: 4, views: 1103, bookmarks: 28 },
+      body: [
+        'WIBOR poleci. Kredyciarze w szoku. Zrobiłem tabelkę porównawczą jak to wpływa na koszt 300k PLN na 25 lat — różnica w miesięcznej racie to około 180 zł, czyli 54 tysiące przez cały okres kredytu.',
+        'Ciekawy jest timing — RPP zrobiła to dokładnie po publikacji słabszego CPI. Rynek obstawiał 25bp, dostał 50bp. To oznacza że mają jakieś dane, których my jeszcze nie widzimy.',
+        'Dla oszczędzających gorsze wieści — lokaty już schodzą poniżej 5%, a będzie jeszcze niżej. Obligacje 10-letnie właśnie spadły rentownością do 4,8%, więc kto się wahał z zakupem, ma ostatnią okazję.'
+      ]
+    }
+  };
+
+  const params = new URLSearchParams(location.search);
+  const id = params.get('id') || '1';
+  const thread = THREADS[id] || THREADS['1'];
+
+  const u = window.SC_USER || { name: 'Sieczka', handle: '@sieczka', initials: 'SI', color: 'linear-gradient(135deg,#ff7a59,#ff3d7f)' };
+  document.getElementById('me-ava').textContent = u.initials;
+  document.getElementById('me-ava').style.background = u.color;
+  document.getElementById('me-name').textContent = u.name + ' ' + (u.handle || '@sieczka');
+  document.title = thread.title + ' — SieczkaCity 2.0';
+
+  // HEADER
+  const headHost = document.getElementById('thread-host');
+  headHost.innerHTML = `
+    <div class="thread-head">
+      <div class="tags">
+        ${thread.tags.map(t => `<span class="tag ${t.cls || ''}">${t.label}</span>`).join('')}
+      </div>
+      <h1>${thread.title}</h1>
+      <div class="author-row">
+        <div class="th-ava" style="background:${thread.color};">${thread.initials}</div>
+        <div>
+          <div><strong>${thread.author}</strong> <span style="font-size:10px;padding:1px 6px;border-radius:4px;background:var(--surface-2);color:var(--accent-2);font-weight:700;">LVL ${thread.lvl}</span></div>
+          <div style="font-size:12px;">${thread.time}</div>
+        </div>
+      </div>
+    </div>
+    <div class="thread-body">
+      ${thread.body.map(p => `<p>${p}</p>`).join('')}
+      <div class="op-actions">
+        <span class="a active" id="op-up"><i data-lucide="arrow-up"></i> <span id="op-up-n">${thread.stats.up}</span></span>
+        <span class="a" id="op-down"><i data-lucide="arrow-down"></i> <span id="op-down-n">${thread.stats.down}</span></span>
+        <span class="a"><i data-lucide="eye"></i> ${thread.stats.views}</span>
+        <span class="a" id="op-bk"><i data-lucide="bookmark"></i> <span id="op-bk-n">${thread.stats.bookmarks}</span></span>
+        <span class="a"><i data-lucide="share-2"></i> Udostępnij</span>
+      </div>
+    </div>
+  `;
+
+  // REPLIES
+  const REPLIES = [
+    { who: 'supplychain_nerd', lvl: 51, time: '1h temu', color: 'linear-gradient(135deg,#0ea5e9,#14b8a6)', initials: 'SC',
+      text: 'Świetny wątek. Dorzuciłbym jeszcze jeden wątek — psychologia rynku w tej fazie jest zupełnie inna niż w 2021. Wtedy retail pchał ceny, dzisiaj widać przepływy instytucjonalne z ETF-ów.',
+      up: 18, down: 0 },
+    { who: 'docent_lodz', lvl: 88, time: '48 min temu', color: 'linear-gradient(135deg,#f59e0b,#ef4444)', initials: 'DL',
+      text: 'Nie zgadzam się z tezą o 12-18 miesiącach. Przy tym tempie adopcji cykl może być krótszy. Pamiętajcie, że halving 2024 już był w dużej mierze wyprzedzony cenowo.',
+      up: 12, down: 3 },
+    { who: 'kryptomaniak', lvl: 42, time: '35 min temu', color: 'linear-gradient(135deg,#22d3ee,#3b82f6)', initials: 'KR',
+      text: '@docent_lodz fair point. Może jesteśmy bliżej końca niż mi się wydaje. Z drugiej strony — Saylor dalej kupuje, a instytucje jeszcze długo mogą rotować kapitał.',
+      up: 9, down: 0 },
+    { who: 'fastapi_fan', lvl: 29, time: '22 min temu', color: 'linear-gradient(135deg,#a855f7,#6366f1)', initials: 'FF',
+      text: 'Z technicznego punktu widzenia, dywergencja RSI na tygodniowym wykresie jest niepokojąca. Ale w każdej hossie była taka dywergencja i zawsze były jeszcze 2-3 miesiące rajdu po niej.',
+      up: 14, down: 1 },
+    { who: 'matek_runner', lvl: 18, time: '10 min temu', color: 'linear-gradient(135deg,#fb923c,#ef4444)', initials: 'MK',
+      text: 'Ja tylko patrzę i uczę się od was. Mam 5% portfela w BTC i tyle mi wystarczy. Dla mnie to bardziej opcja na long-term niż okazja do tradingu.',
+      up: 7, down: 0 },
+    { who: 'pokefan_pl', lvl: 24, time: '3 min temu', color: 'linear-gradient(135deg,#84cc16,#22c55e)', initials: 'PF',
+      text: 'Gdyby ktoś powiedział mi 10 lat temu że będę czytał wątek o BTC za 120k — uznałbym że zwariował. A teraz myślę czy to mało czy dużo. Czasy.',
+      up: 21, down: 0 }
+  ];
+
+  document.getElementById('replies-count').textContent = REPLIES.length + ' odpowiedzi';
+  const repHost = document.getElementById('replies-host');
+  function renderReplies(list) {
+    repHost.innerHTML = list.map((r, i) => `
+      <div class="reply" data-idx="${i}">
+        <div class="r-ava" style="background:${r.color};">${r.initials}</div>
+        <div class="r-body">
+          <div class="r-meta">
+            <strong>${r.who}</strong>
+            <span class="r-lvl">LVL ${r.lvl}</span>
+            <span>·</span>
+            <span>${r.time}</span>
+          </div>
+          <div class="r-text">${r.text}</div>
+          <div class="r-reactions">
+            <span class="rx up ${r.userVote === 1 ? 'active' : ''}" data-vote="1"><i data-lucide="arrow-up"></i> ${r.up}</span>
+            <span class="rx down ${r.userVote === -1 ? 'active' : ''}" data-vote="-1"><i data-lucide="arrow-down"></i> ${r.down}</span>
+            <span class="rx"><i data-lucide="message-circle"></i> Odpowiedz</span>
+            <span class="rx"><i data-lucide="quote"></i> Cytuj</span>
+            <span class="rx"><i data-lucide="bookmark"></i></span>
+          </div>
+        </div>
+      </div>
+    `).join('');
+    lucide.createIcons();
+  }
+  renderReplies(REPLIES);
+
+  // VOTE handlers
+  repHost.addEventListener('click', (e) => {
+    const rx = e.target.closest('.rx[data-vote]');
+    if (!rx) return;
+    const row = rx.closest('.reply');
+    const idx = parseInt(row.dataset.idx, 10);
+    const vote = parseInt(rx.dataset.vote, 10);
+    const r = REPLIES[idx];
+    if (r.userVote === vote) {
+      if (vote === 1) r.up--; else r.down--;
+      r.userVote = 0;
+    } else {
+      if (r.userVote === 1) r.up--;
+      if (r.userVote === -1) r.down--;
+      if (vote === 1) r.up++; else r.down++;
+      r.userVote = vote;
+    }
+    renderReplies(REPLIES);
+  });
+
+  // OP up/down + bookmark
+  document.getElementById('op-up').addEventListener('click', () => {
+    const el = document.getElementById('op-up-n');
+    const active = document.getElementById('op-up').classList.toggle('active');
+    el.textContent = parseInt(el.textContent, 10) + (active ? 1 : -1);
+  });
+  document.getElementById('op-bk').addEventListener('click', () => {
+    const active = document.getElementById('op-bk').classList.toggle('active');
+    const el = document.getElementById('op-bk-n');
+    el.textContent = parseInt(el.textContent, 10) + (active ? 1 : -1);
+    window.showToast(active ? '🔖 Dodano do zakładek' : '↩ Usunięto z zakładek', '', '');
+  });
+
+  // Reply send
+  const ta = document.getElementById('reply-text');
+  function sendReply() {
+    const text = ta.value.trim();
+    if (!text) {
+      window.showToast('Pusta odpowiedź', 'Napisz coś zanim wyślesz', 'bad');
+      return;
+    }
+    REPLIES.push({
+      who: (u.handle || '@sieczka').replace('@', ''),
+      lvl: 67,
+      time: 'teraz',
+      color: u.color,
+      initials: u.initials,
+      text: text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'),
+      up: 0, down: 0
+    });
+    ta.value = '';
+    document.getElementById('replies-count').textContent = REPLIES.length + ' odpowiedzi';
+    renderReplies(REPLIES);
+    window.showToast('✓ Odpowiedź wysłana', 'Dzięki za wkład do dyskusji', 'good');
+    // scroll to new
+    setTimeout(() => {
+      repHost.lastElementChild.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 50);
+  }
+  document.getElementById('reply-send').addEventListener('click', sendReply);
+  ta.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); sendReply(); }
+  });
+  document.getElementById('rb-emoji').addEventListener('click', () => {
+    const emojis = ['😀','😎','🔥','👍','😂','🚀','💪','🎉','🤔','👀'];
+    ta.value += emojis[Math.floor(Math.random() * emojis.length)];
+    ta.focus();
+  });
+
+  lucide.createIcons();
+</script>
+<script data-pplx-inline-edit>
+(function () {
+  if (window === window.top) return;
+
+  const allowedParentOrigins = ["https://www.perplexity.ai","https://perplexity.ai","https://testing.perplexity.ai","https://staging.perplexity.ai","https://*.preview.i.perplexity.ai","http://localhost:3000","http://127.0.0.1:3000","http://localhost:5173","http://127.0.0.1:5173"];
+  const MAX_FONT_BYTES = 500 * 1024;
+  const MAX_TOTAL_FONT_BYTES = 2 * 1024 * 1024;
+  let scrollForwarding = false;
+  let scrollRaf = 0;
+  let trustedTopOrigin = null;
+
+  // Allow entries like "https://*.preview.i.perplexity.ai" — the wildcard
+  // matches a single DNS label (no dots), so "https://*.foo" cannot stretch
+  // across multiple labels.
+  function matchesAllowedOrigin(origin) {
+    if (!origin) return false;
+    for (const entry of allowedParentOrigins) {
+      if (!entry.includes("*")) {
+        if (entry === origin) return true;
+        continue;
+      }
+      const pattern = new RegExp(
+        "^" +
+          entry.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^.]+") +
+          "$",
+      );
+      if (pattern.test(origin)) return true;
+    }
+    return false;
+  }
+
+  // Trust decision: when the sender is same-origin-visible (event.origin is a
+  // real origin like https://www.perplexity.ai) we trust event.origin directly.
+  // When event.origin is "null" (opaque broker srcdoc), we fall back to the
+  // broker's stamped `parentOrigin` to identify the top window. The fallback
+  // is claim-only — we rely on the browser's native `targetOrigin` enforcement
+  // on the response path (see postToTrustedTop) to ensure replies can't be
+  // delivered to anyone but the actual top window of that claimed origin.
+  function getTrustedParentOrigin(event) {
+    const forwardedParentOrigin =
+      typeof event.data.parentOrigin === "string" ? event.data.parentOrigin : null;
+    const parentOrigin = event.origin === "null" ? forwardedParentOrigin : event.origin;
+    return matchesAllowedOrigin(parentOrigin) ? parentOrigin : null;
+  }
+
+  // All responses go to window.top with targetOrigin = the allowlisted origin.
+  // An attacker that iframes us inside their own null-origin broker can claim
+  // any parentOrigin they like, but the browser will drop the reply whenever
+  // the real top's origin doesn't match — so the screenshot never leaves.
+  function postToTrustedTop(message) {
+    if (!trustedTopOrigin) return;
+    try {
+      window.top.postMessage(message, trustedTopOrigin);
+    } catch (_error) {}
+  }
+
+  function inlineAll(original, clone) {
+    if (original.nodeType !== 1 || clone.nodeType !== 1) return;
+
+    try {
+      const computedStyle = getComputedStyle(original);
+      // cssText on a computed style is the serialized declaration in modern
+      // Chromium/Safari — a single read beats enumerating ~400 longhand
+      // properties. Firefox returns "" here, so we fall back on empty.
+      const serialized = computedStyle.cssText;
+      if (serialized) {
+        clone.style.cssText = serialized;
+      } else {
+        const parts = new Array(computedStyle.length);
+        for (let index = 0; index < computedStyle.length; index += 1) {
+          const property = computedStyle[index];
+          parts[index] = `${property}:${computedStyle.getPropertyValue(property)};`;
+        }
+        clone.style.cssText = parts.join("");
+      }
+    } catch (_error) {}
+
+    const originalChildren = original.children;
+    const clonedChildren = clone.children;
+    for (
+      let index = 0;
+      index < originalChildren.length && index < clonedChildren.length;
+      index += 1
+    ) {
+      inlineAll(originalChildren[index], clonedChildren[index]);
+    }
+  }
+
+  function extractFontUrl(srcValue) {
+    const matches = [
+      ...srcValue.matchAll(
+        /url\(["']?([^"')]+)["']?\)(?:\s*format\(["']?([^"')]+)["']?\))?/gi,
+      ),
+    ];
+    if (matches.length === 0) return null;
+    const woff2 = matches.find((m) => m[2] && m[2].toLowerCase().includes("woff2"));
+    if (woff2) return woff2[1];
+    const woff = matches.find((m) => m[2] && m[2].toLowerCase().includes("woff"));
+    if (woff) return woff[1];
+    return matches[0][1];
+  }
+
+  // Cache resolved font URL -> data URI across captures. Fonts on a page
+  // essentially never change, and a batch run emits multiple captures back to
+  // back — without this we'd refetch + re-base64 every time.
+  const fontDataUriCache = new Map();
+  const SRC_DECLARATION_RE = /src\s*:\s*[^;}]+/i;
+
+  async function fetchAsDataUri(url) {
+    if (fontDataUriCache.has(url)) return fontDataUriCache.get(url);
+    let dataUri = null;
+    try {
+      const response = await fetch(url, { mode: "cors", credentials: "omit" });
+      if (response.ok) {
+        const blob = await response.blob();
+        if (blob.size <= MAX_FONT_BYTES) {
+          dataUri = await new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onloadend = () =>
+              resolve(typeof reader.result === "string" ? reader.result : null);
+            reader.onerror = () => resolve(null);
+            reader.readAsDataURL(blob);
+          });
+        }
+      }
+    } catch (_error) {
+      dataUri = null;
+    }
+    fontDataUriCache.set(url, dataUri);
+    return dataUri;
+  }
+
+  function collectFontFaceRuleTexts() {
+    const rules = [];
+    for (const sheet of document.styleSheets) {
+      let cssRules;
+      try {
+        cssRules = sheet.cssRules;
+      } catch (_error) {
+        continue;
+      }
+      if (!cssRules) continue;
+      for (const rule of cssRules) {
+        const cssText = rule.cssText || "";
+        if (cssText.startsWith("@font-face")) rules.push(cssText);
+      }
+    }
+    return rules;
+  }
+
+  async function buildInlinedFontCss() {
+    const ruleTexts = collectFontFaceRuleTexts();
+    if (ruleTexts.length === 0) return null;
+
+    const resolved = ruleTexts.map((cssText) => {
+      if (!SRC_DECLARATION_RE.test(cssText)) return null;
+      const srcMatch = cssText.match(/src\s*:\s*([^;}]+)[;}]/i);
+      if (!srcMatch) return null;
+      const url = extractFontUrl(srcMatch[1]);
+      if (!url) return null;
+      try {
+        return { cssText, url: new URL(url, document.baseURI).href };
+      } catch (_error) {
+        return null;
+      }
+    });
+
+    const dataUris = await Promise.all(
+      resolved.map((entry) => (entry ? fetchAsDataUri(entry.url) : Promise.resolve(null))),
+    );
+
+    const inlined = [];
+    let totalBytes = 0;
+    for (let index = 0; index < resolved.length; index += 1) {
+      const entry = resolved[index];
+      const dataUri = dataUris[index];
+      if (!entry || !dataUri) continue;
+      const approxBytes = dataUri.length * 0.75;
+      if (totalBytes + approxBytes > MAX_TOTAL_FONT_BYTES) break;
+      totalBytes += approxBytes;
+      inlined.push(entry.cssText.replace(SRC_DECLARATION_RE, `src: url("${dataUri}")`));
+    }
+    return inlined.length > 0 ? inlined.join("\n") : null;
+  }
+
+  function stripExternal(clone) {
+    const images = clone.querySelectorAll("img");
+    for (let index = 0; index < images.length; index += 1) {
+      const src = images[index].getAttribute("src");
+      if (src && !src.startsWith("data:")) images[index].removeAttribute("src");
+    }
+
+    const elements = clone.querySelectorAll("*");
+    for (let index = 0; index < elements.length; index += 1) {
+      const style = elements[index].style.cssText;
+      if (style && style.includes("url(")) {
+        elements[index].style.cssText = style.replace(
+          /url\(["']?(?!data:)[^)"']*["']?\)/gi,
+          "none",
+        );
+      }
+    }
+  }
+
+  function emitScroll() {
+    scrollRaf = 0;
+    if (!scrollForwarding) return;
+    postToTrustedTop({
+      type: "INLINE_EDIT_SCROLL",
+      scrollX: window.scrollX,
+      scrollY: window.scrollY,
+    });
+  }
+
+  window.addEventListener(
+    "scroll",
+    function () {
+      if (!scrollForwarding || scrollRaf) return;
+      scrollRaf = requestAnimationFrame(emitScroll);
+    },
+    { passive: true, capture: true },
+  );
+
+  async function handleCaptureRequest(event) {
+    const requestId = event.data.requestId;
+    const scrollX = window.scrollX;
+    const scrollY = window.scrollY;
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+
+    function postResult(dataUrl) {
+      postToTrustedTop({
+        type: "INLINE_EDIT_SCREENSHOT_RESULT",
+        requestId,
+        dataUrl,
+        scrollX,
+        scrollY,
+      });
+    }
+
+    try {
+      // Wait for any pending web fonts to resolve so both inline metrics and
+      // the @font-face inlining below see the same loaded faces.
+      if (document.fonts && document.fonts.ready) {
+        try {
+          await document.fonts.ready;
+        } catch (_error) {}
+      }
+
+      const clone = document.documentElement.cloneNode(true);
+      inlineAll(document.documentElement, clone);
+
+      const removedNodes = clone.querySelectorAll("script,link[rel=\"stylesheet\"],style");
+      for (let index = 0; index < removedNodes.length; index += 1) {
+        removedNodes[index].remove();
+      }
+
+      stripExternal(clone);
+
+      // Re-embed web fonts as data-URI @font-face rules so the SVG rasterizer
+      // can resolve them — external font URLs aren't fetched during
+      // foreignObject rendering, which would otherwise force a fallback face
+      // and change text metrics.
+      const inlinedFontCss = await buildInlinedFontCss();
+      if (inlinedFontCss) {
+        const styleEl = document.createElement("style");
+        styleEl.textContent = inlinedFontCss;
+        const head = clone.querySelector("head");
+        if (head) head.appendChild(styleEl);
+        else clone.insertBefore(styleEl, clone.firstChild);
+      }
+
+      const html = new XMLSerializer().serializeToString(clone);
+      const svg =
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">` +
+        '<foreignObject width="100%" height="100%">' +
+        `<div xmlns="http://www.w3.org/1999/xhtml" style="width:${width}px;height:${height}px;overflow:hidden">` +
+        `<div style="transform:translate(-${scrollX}px,-${scrollY}px);transform-origin:top left">` +
+        html +
+        "</div></div></foreignObject></svg>";
+      const svgUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+      const image = new Image();
+      image.onload = function () {
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        canvas.getContext("2d").drawImage(image, 0, 0);
+        postResult(canvas.toDataURL("image/png"));
+      };
+      image.onerror = function () {
+        postResult(null);
+      };
+      image.src = svgUrl;
+    } catch (_error) {
+      postResult(null);
+    }
+  }
+
+  window.addEventListener("message", function (event) {
+    if (!event.data) return;
+    // Only accept messages from the direct parent frame. Blocks sibling /
+    // unrelated-window postMessage senders that could otherwise reach us.
+    if (event.source !== window.parent) return;
+
+    const trustedParentOrigin = getTrustedParentOrigin(event);
+    if (!trustedParentOrigin) return;
+    trustedTopOrigin = trustedParentOrigin;
+
+    if (event.data.type === "INLINE_EDIT_SCROLL_START") {
+      scrollForwarding = true;
+      emitScroll();
+      return;
+    }
+
+    if (event.data.type === "INLINE_EDIT_SCROLL_STOP") {
+      scrollForwarding = false;
+      if (scrollRaf) cancelAnimationFrame(scrollRaf);
+      scrollRaf = 0;
+      return;
+    }
+
+    if (event.data.type !== "INLINE_EDIT_CAPTURE_REQUEST") return;
+
+    handleCaptureRequest(event);
+  });
+})();
+
+
+</script></body>
+</html>

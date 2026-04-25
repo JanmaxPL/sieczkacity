@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ustawienia — SieczkaCity 2.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script src="shared.js"></script>
+<link rel="stylesheet" href="theme.css">
+<style>
+  .set-grid { display: grid; grid-template-columns: 280px 1fr; gap: 14px; }
+  @media (max-width: 900px) { .set-grid { grid-template-columns: 1fr; } }
+  .side-nav { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 8px; height: fit-content; position: sticky; top: 88px; }
+  .side-nav button { width: 100%; text-align: left; padding: 10px 12px; border-radius: 10px; background: transparent; border: 0; color: var(--text-dim); font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: background .12s, color .12s; }
+  .side-nav button:hover { background: var(--surface-2); color: var(--text); }
+  .side-nav button.active { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color:#fff; }
+  .side-nav button i { width: 15px; height: 15px; }
+
+  .form-row { margin-bottom: 14px; }
+  .form-label { display: block; font-size: 12px; font-weight: 700; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+  .form-hint { font-size: 11px; color: var(--text-dim); margin-top: 4px; }
+  .avatar-picker { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+  .av-option { aspect-ratio: 1; border-radius: 14px; cursor: pointer; display: grid; place-items: center; font-weight: 800; color: #fff; font-size: 18px; border: 3px solid transparent; transition: transform .12s, border-color .12s; }
+  .av-option.active { border-color: var(--accent); transform: scale(1.08); }
+  .av-preview { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+  .av-preview .big { width: 72px; height: 72px; border-radius: 20px; display: grid; place-items: center; font-weight: 800; font-size: 24px; color:#fff; }
+  .actions-bar { display: flex; gap: 10px; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--border); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .row-toggle { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .row-toggle:last-child { border-bottom: 0; }
+  .row-toggle-info b { font-size: 13px; }
+  .row-toggle-info span { display: block; font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+  .switch { width: 42px; height: 24px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); position: relative; cursor: pointer; flex-shrink: 0; }
+  .switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: var(--text-dim); transition: all .2s; }
+  .switch.on { background: linear-gradient(135deg, var(--accent), var(--accent-2)); border-color: var(--accent); }
+  .switch.on::after { left: 22px; background: #fff; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div id="sc-layout"></div>
+
+  <h1 class="page-title">
+    <i data-lucide="settings"></i> Ustawienia
+    <span class="sub">Dostosuj swój profil i konto</span>
+  </h1>
+
+  <div class="set-grid">
+    <nav class="side-nav" id="side-nav">
+      <button class="active" data-panel="profile"><i data-lucide="user"></i> Profil</button>
+      <button data-panel="avatar"><i data-lucide="image"></i> Awatar</button>
+      <button data-panel="account"><i data-lucide="mail"></i> Konto</button>
+      <button data-panel="notif"><i data-lucide="bell"></i> Powiadomienia</button>
+      <button data-panel="privacy"><i data-lucide="lock"></i> Prywatność</button>
+      <button data-panel="danger"><i data-lucide="alert-triangle"></i> Strefa niebezpieczna</button>
+    </nav>
+
+    <div>
+      <!-- PROFIL -->
+      <div class="panel active card" id="panel-profile">
+        <div class="card-title"><i data-lucide="user"></i> Dane profilu</div>
+        <div class="form-row">
+          <label class="form-label">Nazwa wyświetlana</label>
+          <input class="input" id="f-name" maxlength="32">
+          <div class="form-hint">Tak cię zobaczą inni użytkownicy.</div>
+        </div>
+        <div class="form-row">
+          <label class="form-label">Handle (@)</label>
+          <input class="input" id="f-handle" maxlength="24">
+          <div class="form-hint">Używany w @wzmiankach. Bez spacji.</div>
+        </div>
+        <div class="form-row">
+          <label class="form-label">Miasto</label>
+          <input class="input" id="f-city" maxlength="40">
+        </div>
+        <div class="form-row">
+          <label class="form-label">Bio</label>
+          <textarea class="textarea" id="f-bio" maxlength="240" rows="4"></textarea>
+          <div class="form-hint"><span id="bio-count">0</span>/240 znaków</div>
+        </div>
+        <div class="actions-bar">
+          <button class="btn primary" data-save="profile"><i data-lucide="check"></i> Zapisz zmiany</button>
+          <button class="btn" data-reset="profile"><i data-lucide="rotate-ccw"></i> Anuluj</button>
+        </div>
+      </div>
+
+      <!-- AWATAR -->
+      <div class="panel card" id="panel-avatar">
+        <div class="card-title"><i data-lucide="image"></i> Awatar</div>
+        <div class="av-preview">
+          <div class="big" id="av-big">TM</div>
+          <div>
+            <div style="font-weight:700;">Wybrany gradient</div>
+            <div style="font-size:12px;color:var(--text-dim);">Inicjały generowane z pierwszego członu imienia</div>
+          </div>
+        </div>
+        <div class="form-row">
+          <label class="form-label">Kolor / gradient</label>
+          <div class="avatar-picker" id="av-picker"></div>
+        </div>
+        <div class="form-row">
+          <label class="form-label">Inicjały (max 2 znaki)</label>
+          <input class="input" id="f-initials" maxlength="2" style="text-transform:uppercase;max-width:120px;">
+        </div>
+        <div class="actions-bar">
+          <button class="btn primary" data-save="avatar"><i data-lucide="check"></i> Zapisz awatar</button>
+          <button class="btn" data-reset="avatar"><i data-lucide="rotate-ccw"></i> Przywróć</button>
+        </div>
+      </div>
+
+      <!-- KONTO -->
+      <div class="panel card" id="panel-account">
+        <div class="card-title"><i data-lucide="mail"></i> Konto</div>
+        <div class="form-row">
+          <label class="form-label">Email</label>
+          <input class="input" value="tomix.max123@o2.pl" readonly style="opacity:0.6;">
+          <div class="form-hint">Aby zmienić email, skontaktuj się z adminem.</div>
+        </div>
+        <div class="form-row">
+          <label class="form-label">Subprofile</label>
+          <div style="font-size:13px;">3 z 5 slotów użyte</div>
+          <div class="form-hint">Tomek M. (aktywny) · kryptomaniak · sieczka_bot</div>
+        </div>
+        <div class="form-row">
+          <label class="form-label">Hasło</label>
+          <button class="btn"><i data-lucide="key"></i> Zmień hasło</button>
+        </div>
+      </div>
+
+      <!-- POWIADOMIENIA -->
+      <div class="panel card" id="panel-notif">
+        <div class="card-title"><i data-lucide="bell"></i> Powiadomienia</div>
+        <div class="row-toggle">
+          <div class="row-toggle-info"><b>Odpowiedzi na moje wątki</b><span>Gdy ktoś odpowiada w wątku, w którym pisałeś</span></div>
+          <div class="switch on" data-t="replies"></div>
+        </div>
+        <div class="row-toggle">
+          <div class="row-toggle-info"><b>Wzmianki @tomix</b><span>Powiadom gdy ktoś Cię wspomni</span></div>
+          <div class="switch on" data-t="mentions"></div>
+        </div>
+        <div class="row-toggle">
+          <div class="row-toggle-info"><b>Zakładki — nowe odpowiedzi</b><span>Zmiany w zapisanych wątkach</span></div>
+          <div class="switch on" data-t="bookmarks"></div>
+        </div>
+        <div class="row-toggle">
+          <div class="row-toggle-info"><b>Email — tygodniowe podsumowanie</b><span>Digest raz na tydzień w poniedziałek</span></div>
+          <div class="switch" data-t="email-digest"></div>
+        </div>
+        <div class="row-toggle">
+          <div class="row-toggle-info"><b>Dźwięki w mini-chacie</b><span>Krótki „klik" przy nowej wiadomości</span></div>
+          <div class="switch" data-t="chat-sounds"></div>
+        </div>
+      </div>
+
+      <!-- PRYWATNOŚĆ -->
+      <div class="panel card" id="panel-privacy">
+        <div class="card-title"><i data-lucide="lock"></i> Prywatność</div>
+        <div class="row-toggle">
+          <div class="row-toggle-info"><b>Profil publiczny</b><span>Każdy może zobaczyć Twoje statystyki</span></div>
+          <div class="switch on" data-t="public"></div>
+        </div>
+        <div class="row-toggle">
+          <div class="row-toggle-info"><b>Pokazuj ekwipunek</b><span>Widoczność SieczkaCoinów i przedmiotów</span></div>
+          <div class="switch on" data-t="inventory"></div>
+        </div>
+        <div class="row-toggle">
+          <div class="row-toggle-info"><b>DM od wszystkich</b><span>Jeśli wyłączone — tylko od obserwowanych</span></div>
+          <div class="switch" data-t="dm-all"></div>
+        </div>
+      </div>
+
+      <!-- DANGER -->
+      <div class="panel card" id="panel-danger" style="border-color: rgba(239,68,68,0.35);">
+        <div class="card-title" style="color: var(--danger);"><i data-lucide="alert-triangle"></i> Strefa niebezpieczna</div>
+        <p style="font-size:13px;color:var(--text-dim);margin-bottom:14px;">Akcje w tej sekcji są nieodwracalne.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn danger" onclick="if(confirm('Wylogować się?')) window.showToast('→ Wylogowano (demo)','','');"><i data-lucide="log-out"></i> Wyloguj wszędzie</button>
+          <button class="btn danger" onclick="if(confirm('Wyczyścić lokalne dane?')){ localStorage.clear(); location.reload(); }"><i data-lucide="trash-2"></i> Wyczyść dane lokalne</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  SC.renderBannerAndNav('');
+
+  const GRADIENTS = [
+    'linear-gradient(135deg,#ff7a59,#ff3d7f)',
+    'linear-gradient(135deg,#22d3ee,#3b82f6)',
+    'linear-gradient(135deg,#10b981,#22d3ee)',
+    'linear-gradient(135deg,#eab308,#f97316)',
+    'linear-gradient(135deg,#ec4899,#8b5cf6)',
+    'linear-gradient(135deg,#84cc16,#16a34a)',
+    'linear-gradient(135deg,#f59e0b,#ef4444)',
+    'linear-gradient(135deg,#a855f7,#ec4899)',
+    'linear-gradient(135deg,#0ea5e9,#14b8a6)',
+    'linear-gradient(135deg,#fb923c,#f43f5e)',
+    'linear-gradient(135deg,#00ff41,#39ff14)',
+    'linear-gradient(135deg,#ff71ce,#01cdfe)',
+  ];
+
+  const u = window.SC_USER;
+
+  // Wypełnij formularz
+  document.getElementById('f-name').value = u.name;
+  document.getElementById('f-handle').value = u.handle.replace('@','');
+  document.getElementById('f-city').value = u.city;
+  document.getElementById('f-bio').value = u.bio;
+  document.getElementById('f-initials').value = u.initials;
+  document.getElementById('bio-count').textContent = u.bio.length;
+  document.getElementById('f-bio').addEventListener('input', (e) => {
+    document.getElementById('bio-count').textContent = e.target.value.length;
+  });
+
+  // Avatar preview
+  function setAvPreview() {
+    const el = document.getElementById('av-big');
+    el.style.background = u.avatarColor;
+    el.textContent = u.initials;
+  }
+  setAvPreview();
+
+  // Avatar picker
+  const picker = document.getElementById('av-picker');
+  picker.innerHTML = GRADIENTS.map(g => `<div class="av-option ${g === u.avatarColor ? 'active' : ''}" style="background:${g};" data-grad="${g}">${u.initials}</div>`).join('');
+  picker.addEventListener('click', (e) => {
+    const opt = e.target.closest('.av-option');
+    if (!opt) return;
+    picker.querySelectorAll('.av-option').forEach(o => o.classList.remove('active'));
+    opt.classList.add('active');
+    u.avatarColor = opt.dataset.grad;
+    setAvPreview();
+  });
+
+  document.getElementById('f-initials').addEventListener('input', (e) => {
+    const v = e.target.value.toUpperCase().slice(0,2);
+    e.target.value = v;
+    u.initials = v || '?';
+    setAvPreview();
+    picker.querySelectorAll('.av-option').forEach(o => o.textContent = u.initials);
+  });
+
+  // Sidebar nav
+  document.getElementById('side-nav').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-panel]');
+    if (!b) return;
+    document.querySelectorAll('#side-nav button').forEach(x => x.classList.toggle('active', x === b));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel-' + b.dataset.panel).classList.add('active');
+  });
+
+  // Save
+  document.querySelectorAll('[data-save]').forEach(btn => btn.addEventListener('click', () => {
+    const mode = btn.dataset.save;
+    if (mode === 'profile') {
+      u.name    = document.getElementById('f-name').value.trim() || u.name;
+      const h   = document.getElementById('f-handle').value.trim().replace(/[^a-z0-9_]/gi,'');
+      u.handle  = '@' + (h || u.id);
+      u.city    = document.getElementById('f-city').value.trim() || u.city;
+      u.bio     = document.getElementById('f-bio').value.trim();
+    }
+    if (mode === 'avatar') {
+      // u.avatarColor i u.initials już zaktualizowane
+    }
+    SC.saveUser();
+    window.showToast('💾 Zapisano zmiany', 'Profil zaktualizowany', 'good');
+    SC.renderBannerAndNav('');
+  }));
+
+  document.querySelectorAll('[data-reset]').forEach(btn => btn.addEventListener('click', () => {
+    location.reload();
+  }));
+
+  // Switches — purely demo
+  document.querySelectorAll('.switch').forEach(s => s.addEventListener('click', () => {
+    s.classList.toggle('on');
+    window.showToast((s.classList.contains('on') ? '✓ Włączono:' : '✗ Wyłączono:') + ' ' + s.dataset.t, '', '');
+  }));
+
+  if (window.lucide) lucide.createIcons();
+</script>
+<script data-pplx-inline-edit>
+(function () {
+  if (window === window.top) return;
+
+  const allowedParentOrigins = ["https://www.perplexity.ai","https://perplexity.ai","https://testing.perplexity.ai","https://staging.perplexity.ai","https://*.preview.i.perplexity.ai","http://localhost:3000","http://127.0.0.1:3000","http://localhost:5173","http://127.0.0.1:5173"];
+  const MAX_FONT_BYTES = 500 * 1024;
+  const MAX_TOTAL_FONT_BYTES = 2 * 1024 * 1024;
+  let scrollForwarding = false;
+  let scrollRaf = 0;
+  let trustedTopOrigin = null;
+
+  // Allow entries like "https://*.preview.i.perplexity.ai" — the wildcard
+  // matches a single DNS label (no dots), so "https://*.foo" cannot stretch
+  // across multiple labels.
+  function matchesAllowedOrigin(origin) {
+    if (!origin) return false;
+    for (const entry of allowedParentOrigins) {
+      if (!entry.includes("*")) {
+        if (entry === origin) return true;
+        continue;
+      }
+      const pattern = new RegExp(
+        "^" +
+          entry.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^.]+") +
+          "$",
+      );
+      if (pattern.test(origin)) return true;
+    }
+    return false;
+  }
+
+  // Trust decision: when the sender is same-origin-visible (event.origin is a
+  // real origin like https://www.perplexity.ai) we trust event.origin directly.
+  // When event.origin is "null" (opaque broker srcdoc), we fall back to the
+  // broker's stamped `parentOrigin` to identify the top window. The fallback
+  // is claim-only — we rely on the browser's native `targetOrigin` enforcement
+  // on the response path (see postToTrustedTop) to ensure replies can't be
+  // delivered to anyone but the actual top window of that claimed origin.
+  function getTrustedParentOrigin(event) {
+    const forwardedParentOrigin =
+      typeof event.data.parentOrigin === "string" ? event.data.parentOrigin : null;
+    const parentOrigin = event.origin === "null" ? forwardedParentOrigin : event.origin;
+    return matchesAllowedOrigin(parentOrigin) ? parentOrigin : null;
+  }
+
+  // All responses go to window.top with targetOrigin = the allowlisted origin.
+  // An attacker that iframes us inside their own null-origin broker can claim
+  // any parentOrigin they like, but the browser will drop the reply whenever
+  // the real top's origin doesn't match — so the screenshot never leaves.
+  function postToTrustedTop(message) {
+    if (!trustedTopOrigin) return;
+    try {
+      window.top.postMessage(message, trustedTopOrigin);
+    } catch (_error) {}
+  }
+
+  function inlineAll(original, clone) {
+    if (original.nodeType !== 1 || clone.nodeType !== 1) return;
+
+    try {
+      const computedStyle = getComputedStyle(original);
+      // cssText on a computed style is the serialized declaration in modern
+      // Chromium/Safari — a single read beats enumerating ~400 longhand
+      // properties. Firefox returns "" here, so we fall back on empty.
+      const serialized = computedStyle.cssText;
+      if (serialized) {
+        clone.style.cssText = serialized;
+      } else {
+        const parts = new Array(computedStyle.length);
+        for (let index = 0; index < computedStyle.length; index += 1) {
+          const property = computedStyle[index];
+          parts[index] = `${property}:${computedStyle.getPropertyValue(property)};`;
+        }
+        clone.style.cssText = parts.join("");
+      }
+    } catch (_error) {}
+
+    const originalChildren = original.children;
+    const clonedChildren = clone.children;
+    for (
+      let index = 0;
+      index < originalChildren.length && index < clonedChildren.length;
+      index += 1
+    ) {
+      inlineAll(originalChildren[index], clonedChildren[index]);
+    }
+  }
+
+  function extractFontUrl(srcValue) {
+    const matches = [
+      ...srcValue.matchAll(
+        /url\(["']?([^"')]+)["']?\)(?:\s*format\(["']?([^"')]+)["']?\))?/gi,
+      ),
+    ];
+    if (matches.length === 0) return null;
+    const woff2 = matches.find((m) => m[2] && m[2].toLowerCase().includes("woff2"));
+    if (woff2) return woff2[1];
+    const woff = matches.find((m) => m[2] && m[2].toLowerCase().includes("woff"));
+    if (woff) return woff[1];
+    return matches[0][1];
+  }
+
+  // Cache resolved font URL -> data URI across captures. Fonts on a page
+  // essentially never change, and a batch run emits multiple captures back to
+  // back — without this we'd refetch + re-base64 every time.
+  const fontDataUriCache = new Map();
+  const SRC_DECLARATION_RE = /src\s*:\s*[^;}]+/i;
+
+  async function fetchAsDataUri(url) {
+    if (fontDataUriCache.has(url)) return fontDataUriCache.get(url);
+    let dataUri = null;
+    try {
+      const response = await fetch(url, { mode: "cors", credentials: "omit" });
+      if (response.ok) {
+        const blob = await response.blob();
+        if (blob.size <= MAX_FONT_BYTES) {
+          dataUri = await new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onloadend = () =>
+              resolve(typeof reader.result === "string" ? reader.result : null);
+            reader.onerror = () => resolve(null);
+            reader.readAsDataURL(blob);
+          });
+        }
+      }
+    } catch (_error) {
+      dataUri = null;
+    }
+    fontDataUriCache.set(url, dataUri);
+    return dataUri;
+  }
+
+  function collectFontFaceRuleTexts() {
+    const rules = [];
+    for (const sheet of document.styleSheets) {
+      let cssRules;
+      try {
+        cssRules = sheet.cssRules;
+      } catch (_error) {
+        continue;
+      }
+      if (!cssRules) continue;
+      for (const rule of cssRules) {
+        const cssText = rule.cssText || "";
+        if (cssText.startsWith("@font-face")) rules.push(cssText);
+      }
+    }
+    return rules;
+  }
+
+  async function buildInlinedFontCss() {
+    const ruleTexts = collectFontFaceRuleTexts();
+    if (ruleTexts.length === 0) return null;
+
+    const resolved = ruleTexts.map((cssText) => {
+      if (!SRC_DECLARATION_RE.test(cssText)) return null;
+      const srcMatch = cssText.match(/src\s*:\s*([^;}]+)[;}]/i);
+      if (!srcMatch) return null;
+      const url = extractFontUrl(srcMatch[1]);
+      if (!url) return null;
+      try {
+        return { cssText, url: new URL(url, document.baseURI).href };
+      } catch (_error) {
+        return null;
+      }
+    });
+
+    const dataUris = await Promise.all(
+      resolved.map((entry) => (entry ? fetchAsDataUri(entry.url) : Promise.resolve(null))),
+    );
+
+    const inlined = [];
+    let totalBytes = 0;
+    for (let index = 0; index < resolved.length; index += 1) {
+      const entry = resolved[index];
+      const dataUri = dataUris[index];
+      if (!entry || !dataUri) continue;
+      const approxBytes = dataUri.length * 0.75;
+      if (totalBytes + approxBytes > MAX_TOTAL_FONT_BYTES) break;
+      totalBytes += approxBytes;
+      inlined.push(entry.cssText.replace(SRC_DECLARATION_RE, `src: url("${dataUri}")`));
+    }
+    return inlined.length > 0 ? inlined.join("\n") : null;
+  }
+
+  function stripExternal(clone) {
+    const images = clone.querySelectorAll("img");
+    for (let index = 0; index < images.length; index += 1) {
+      const src = images[index].getAttribute("src");
+      if (src && !src.startsWith("data:")) images[index].removeAttribute("src");
+    }
+
+    const elements = clone.querySelectorAll("*");
+    for (let index = 0; index < elements.length; index += 1) {
+      const style = elements[index].style.cssText;
+      if (style && style.includes("url(")) {
+        elements[index].style.cssText = style.replace(
+          /url\(["']?(?!data:)[^)"']*["']?\)/gi,
+          "none",
+        );
+      }
+    }
+  }
+
+  function emitScroll() {
+    scrollRaf = 0;
+    if (!scrollForwarding) return;
+    postToTrustedTop({
+      type: "INLINE_EDIT_SCROLL",
+      scrollX: window.scrollX,
+      scrollY: window.scrollY,
+    });
+  }
+
+  window.addEventListener(
+    "scroll",
+    function () {
+      if (!scrollForwarding || scrollRaf) return;
+      scrollRaf = requestAnimationFrame(emitScroll);
+    },
+    { passive: true, capture: true },
+  );
+
+  async function handleCaptureRequest(event) {
+    const requestId = event.data.requestId;
+    const scrollX = window.scrollX;
+    const scrollY = window.scrollY;
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+
+    function postResult(dataUrl) {
+      postToTrustedTop({
+        type: "INLINE_EDIT_SCREENSHOT_RESULT",
+        requestId,
+        dataUrl,
+        scrollX,
+        scrollY,
+      });
+    }
+
+    try {
+      // Wait for any pending web fonts to resolve so both inline metrics and
+      // the @font-face inlining below see the same loaded faces.
+      if (document.fonts && document.fonts.ready) {
+        try {
+          await document.fonts.ready;
+        } catch (_error) {}
+      }
+
+      const clone = document.documentElement.cloneNode(true);
+      inlineAll(document.documentElement, clone);
+
+      const removedNodes = clone.querySelectorAll("script,link[rel=\"stylesheet\"],style");
+      for (let index = 0; index < removedNodes.length; index += 1) {
+        removedNodes[index].remove();
+      }
+
+      stripExternal(clone);
+
+      // Re-embed web fonts as data-URI @font-face rules so the SVG rasterizer
+      // can resolve them — external font URLs aren't fetched during
+      // foreignObject rendering, which would otherwise force a fallback face
+      // and change text metrics.
+      const inlinedFontCss = await buildInlinedFontCss();
+      if (inlinedFontCss) {
+        const styleEl = document.createElement("style");
+        styleEl.textContent = inlinedFontCss;
+        const head = clone.querySelector("head");
+        if (head) head.appendChild(styleEl);
+        else clone.insertBefore(styleEl, clone.firstChild);
+      }
+
+      const html = new XMLSerializer().serializeToString(clone);
+      const svg =
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">` +
+        '<foreignObject width="100%" height="100%">' +
+        `<div xmlns="http://www.w3.org/1999/xhtml" style="width:${width}px;height:${height}px;overflow:hidden">` +
+        `<div style="transform:translate(-${scrollX}px,-${scrollY}px);transform-origin:top left">` +
+        html +
+        "</div></div></foreignObject></svg>";
+      const svgUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+      const image = new Image();
+      image.onload = function () {
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        canvas.getContext("2d").drawImage(image, 0, 0);
+        postResult(canvas.toDataURL("image/png"));
+      };
+      image.onerror = function () {
+        postResult(null);
+      };
+      image.src = svgUrl;
+    } catch (_error) {
+      postResult(null);
+    }
+  }
+
+  window.addEventListener("message", function (event) {
+    if (!event.data) return;
+    // Only accept messages from the direct parent frame. Blocks sibling /
+    // unrelated-window postMessage senders that could otherwise reach us.
+    if (event.source !== window.parent) return;
+
+    const trustedParentOrigin = getTrustedParentOrigin(event);
+    if (!trustedParentOrigin) return;
+    trustedTopOrigin = trustedParentOrigin;
+
+    if (event.data.type === "INLINE_EDIT_SCROLL_START") {
+      scrollForwarding = true;
+      emitScroll();
+      return;
+    }
+
+    if (event.data.type === "INLINE_EDIT_SCROLL_STOP") {
+      scrollForwarding = false;
+      if (scrollRaf) cancelAnimationFrame(scrollRaf);
+      scrollRaf = 0;
+      return;
+    }
+
+    if (event.data.type !== "INLINE_EDIT_CAPTURE_REQUEST") return;
+
+    handleCaptureRequest(event);
+  });
+})();
+
+
+</script></body>
+</html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grupy — SieczkaCity 2.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script src="../shared.js"></script>
+<link rel="stylesheet" href="../theme.css">
+  <!-- EasyMDE -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.js"></script>
+
+  <!-- Marked (już używany wewnętrznie przez EasyMDE, ale na wszelki wypadek) -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/lib/marked.umd.js"></script>
+<style>
+  .groups-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .grp-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 14px; cursor: pointer; transition: all .15s; display: flex; flex-direction: column; gap: 8px;
+    text-align: left; font-family: inherit; color: inherit;
+  }
+  .grp-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .grp-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .grp-card.active { border-color: var(--accent); background: linear-gradient(135deg, rgba(22,163,74,0.1), transparent 60%, var(--surface)); }
+  .grp-icon { font-size: 28px; }
+  .grp-name { font-weight: 700; font-size: 14px; }
+  .grp-meta { font-size: 11px; color: var(--text-dim); }
+  .grp-desc { font-size: 12px; color: var(--text-dim); line-height: 1.4; flex: 1; }
+
+  .thread-row { display: flex; gap: 14px; padding: 14px; border-bottom: 1px solid var(--border); align-items: center; transition: background .12s; }
+  .thread-row:hover { background: var(--surface-2); }
+  .thread-row:last-child { border-bottom: 0; }
+  .thread-title { font-weight: 600; font-size: 14px; margin-bottom: 3px; }
+  .thread-sub { font-size: 11px; color: var(--text-dim); }
+  .thread-stats { margin-left: auto; display: flex; gap: 14px; align-items: center; font-size: 12px; color: var(--text-dim); }
+  .thread-stats i { width: 13px; height: 13px; }
+  .thread-main { flex: 1; min-width: 0; }
+  .thread-title { overflow-wrap: anywhere; }
+  @media (max-width: 620px) {
+    .groups-grid { grid-template-columns: 1fr; }
+    .thread-row { align-items: flex-start; }
+    .thread-stats { flex-direction: column; gap: 8px; align-items: flex-end; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div id="sc-layout"></div>
+  <h1 class="page-title"><i data-lucide="users"></i> Grupy <span class="sub" id="grp-sub"></span></h1>
+
+  <div class="groups-grid" id="groups-grid"></div>
+
+  <div class="card">
+    <div class="card-title" id="grp-threads-title"><i data-lucide="message-square"></i> Wątki</div>
+    <div id="grp-threads"></div>
+  </div>
+</div>
+<script>
+  SC.renderBannerAndNav('grupy');
+  const params = new URLSearchParams(location.search);
+  const fallbackGroupId = SC.GROUPS[0]?.id || '';
+  let activeId = SC.GROUPS.some(g => g.id === params.get('id')) ? params.get('id') : fallbackGroupId;
+
+  function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, (char) => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;',
+    }[char]));
+  }
+
+  function setActiveGroup(id, updateUrl = true) {
+    activeId = SC.GROUPS.some(g => g.id === id) ? id : fallbackGroupId;
+    if (updateUrl) {
+      const url = new URL(location.href);
+      url.searchParams.set('id', activeId);
+      history.replaceState(null, '', url);
+    }
+    renderGroups();
+    renderThreads();
+  }
+
+  function renderGroups() {
+    const gg = document.getElementById('groups-grid');
+    gg.innerHTML = SC.GROUPS.map(g => `
+      <button type="button" class="grp-card ${g.id === activeId ? 'active' : ''}" data-id="${escapeHtml(g.id)}" aria-pressed="${g.id === activeId}">
+        <div class="grp-icon">${escapeHtml(g.icon)}</div>
+        <div class="grp-name">${escapeHtml(g.name)}</div>
+        <div class="grp-desc">${escapeHtml(g.desc)}</div>
+        <div class="grp-meta"><i data-lucide="users" style="width:11px;height:11px;display:inline-block;vertical-align:-2px;"></i> ${g.members.toLocaleString('pl-PL')} członków</div>
+      </button>
+    `).join('');
+    document.getElementById('grp-sub').textContent = `${SC.GROUPS.length} społeczności`;
+  }
+  function renderThreads() {
+    const g = SC.GROUPS.find(x => x.id === activeId) || SC.GROUPS[0];
+    if (!g) return;
+    document.getElementById('grp-threads-title').innerHTML = `<i data-lucide="message-square"></i> Wątki w grupie: ${escapeHtml(g.icon)} ${escapeHtml(g.name)}`;
+    const list = SC.GROUP_THREADS[activeId] || [];
+    const host = document.getElementById('grp-threads');
+    host.innerHTML = list.length ? list.map(t => {
+      const u = SC.getUser(t.author) || { name: t.author, initials: '?', color: 'var(--surface-2)' };
+      const tid = 'gt-' + g.id + '-' + t.title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+      return `
+      <div class="thread-row">
+        <div class="av-md" style="background:${escapeHtml(u.color)};">${escapeHtml(u.initials)}</div>
+        <div class="thread-main">
+          <div class="thread-title">${escapeHtml(t.title)}</div>
+          <div class="thread-sub"><a href="profil.html?u=${encodeURIComponent(u.id || t.author)}" style="color:var(--accent);text-decoration:none;">${escapeHtml(u.name)}</a> · ${escapeHtml(t.time)} temu</div>
+        </div>
+        <div class="thread-stats">
+          <span><i data-lucide="message-circle"></i> ${t.replies}</span>
+          <button type="button" class="btn" data-bk="${escapeHtml(tid)}" data-title="${escapeHtml(t.title)}" data-grp="${escapeHtml(g.name)}" aria-label="Przełącz zakładkę wątku: ${escapeHtml(t.title)}" style="padding:5px 9px;font-size:11px;">
+            <i data-lucide="${SC.isBookmarked(tid) ? 'bookmark-check' : 'bookmark'}"></i>
+          </button>
+        </div>
+      </div>`;
+    }).join('') : `<div class="empty-state"><div class="es-icon">🫠</div>Brak wątków w tej grupie</div>`;
+    if (window.lucide) lucide.createIcons();
+  }
+
+  document.getElementById('groups-grid').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-id]'); if (!b) return;
+    setActiveGroup(b.dataset.id);
+  });
+
+  document.getElementById('grp-threads').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-bk]');
+    if (!btn) return;
+    const id = btn.dataset.bk;
+    const added = SC.toggleBookmark({ id, kind: 'thread', title: btn.dataset.title, meta: 'Grupa: ' + btn.dataset.grp, href: 'grupy.html?id=' + activeId });
+    window.showToast(added ? '🔖 Dodano do zakładek' : '↩ Usunięto', btn.dataset.title, added ? 'good' : '');
+    renderThreads();
+  });
+
+  setActiveGroup(activeId, params.has('id'));
+</script></body>
+</html>

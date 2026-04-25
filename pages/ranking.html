@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ranking — SieczkaCity 2.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script src="../shared.js"></script>
+<link rel="stylesheet" href="../theme.css">
+<style>
+  .podium { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 14px; margin-bottom: 22px; align-items: end; }
+  .podium-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 20px; text-align: center; position: relative; transition: transform .2s, border-color .2s; text-decoration: none; color: inherit; }
+  .podium-card:hover { transform: translateY(-4px); border-color: var(--accent); }
+  .podium-card.p1 { padding: 28px 20px; background: linear-gradient(180deg, rgba(245,158,11,0.15), var(--surface) 60%); border-color: rgba(245,158,11,0.45); }
+  .podium-card.p2 { background: linear-gradient(180deg, rgba(148,163,184,0.15), var(--surface) 60%); }
+  .podium-card.p3 { background: linear-gradient(180deg, rgba(234,88,12,0.15), var(--surface) 60%); }
+  .podium-rank { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: 14px; background: var(--surface-2); border: 2px solid var(--border); }
+  .p1 .podium-rank { background: linear-gradient(135deg,#f59e0b,#eab308); color:#fff; border-color: #f59e0b; }
+  .p2 .podium-rank { background: linear-gradient(135deg,#94a3b8,#64748b); color:#fff; border-color: #94a3b8; }
+  .p3 .podium-rank { background: linear-gradient(135deg,#f97316,#dc2626); color:#fff; border-color: #f97316; }
+  .podium-av { width: 64px; height: 64px; margin: 8px auto 12px; border-radius: 18px; display: grid; place-items: center; font-weight: 800; font-size: 20px; color:#fff; }
+  .p1 .podium-av { width: 84px; height: 84px; font-size: 26px; }
+  .podium-card h4 { font-weight: 700; font-size: 14px; margin-bottom: 2px; }
+  .podium-card .lvl { font-size: 11px; color: var(--text-dim); }
+  .podium-card .score { font-size: 22px; font-weight: 800; color: var(--accent); margin-top: 10px; font-variant-numeric: tabular-nums; }
+  .podium-card .score-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-dim); }
+
+  .rank-list { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .rank-row { display: grid; grid-template-columns: 52px 44px 1fr auto auto; gap: 12px; align-items: center; padding: 12px 18px; border-bottom: 1px solid var(--border); text-decoration: none; color: inherit; transition: background .12s; }
+  .rank-row:last-child { border-bottom: 0; }
+  .rank-row:hover { background: var(--surface-2); }
+  .rank-pos { font-weight: 800; color: var(--text-dim); font-variant-numeric: tabular-nums; font-size: 14px; }
+  .rn-name { font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+  .rn-stats { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+  .rank-score { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; min-width: 80px; text-align: right; font-size: 14px; }
+  .rank-delta { font-size: 11px; font-weight: 700; min-width: 36px; text-align: right; }
+  .rank-delta.up { color: var(--success); }
+  .rank-delta.down { color: var(--danger); }
+  .rank-delta.same { color: var(--text-dim); }
+  .me-row { background: linear-gradient(90deg, rgba(22,163,74,0.08), transparent); border-left: 3px solid var(--accent); padding-left: 15px; }
+  .tier-badge { font-size: 9px; padding: 2px 7px; border-radius: 999px; background: var(--surface-2); color: var(--text-dim); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+  .tier-badge.legend { background: linear-gradient(135deg, rgba(245,158,11,0.28), rgba(234,179,8,0.18)); color: #fbbf24; }
+  .tier-badge.veteran { background: rgba(168,85,247,0.2); color: #c084fc; }
+  .tier-badge.trusted { background: rgba(34,211,238,0.2); color: #67e8f9; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div id="sc-layout"></div>
+
+  <h1 class="page-title">
+    <i data-lucide="bar-chart-3"></i> Ranking SieczkaCity
+    <span class="sub">Top użytkownicy forum · aktualizowane co godzinę</span>
+  </h1>
+
+  <div class="tab-bar" id="rank-tabs">
+    <button class="active" data-tab="rep"><i data-lucide="award"></i> Reputacja</button>
+    <button data-tab="posts"><i data-lucide="message-square"></i> Posty</button>
+    <button data-tab="likes"><i data-lucide="heart"></i> Lajki</button>
+    <button data-tab="meme"><i data-lucide="swords"></i> Mem Score</button>
+    <button data-tab="online"><i data-lucide="clock"></i> Online</button>
+  </div>
+
+  <div class="podium" id="podium"></div>
+  <div class="rank-list" id="rank-list"></div>
+</div>
+
+<script>
+  SC.renderBannerAndNav('ranking');
+
+  // Wyliczanie metryk rankingowych dla każdego użytkownika
+  function computeMetrics() {
+    return SC.USERS.map(u => {
+      const seed = u.id.charCodeAt(0) + u.id.length;
+      const posts = 50 + (seed * 17) % 1800;
+      const likes = Math.round(posts * (1.8 + (seed % 5) * 0.4));
+      const onlineDays = 10 + (seed * 3) % 400;
+      const ms = SC.getMemeScores();
+      const memeScore = (ms[u.id]?.wins || 0) * 10 - (ms[u.id]?.losses || 0) * 2;
+      return {
+        ...u,
+        posts, likes, onlineDays, memeScore,
+        delta: ((seed * 7) % 19) - 9, // -9..+9
+      };
+    });
+  }
+
+  const METRIC = {
+    rep:    { key: 'rep',        label: 'Reputacja', fmt: v => '+' + v.toLocaleString('pl-PL') },
+    posts:  { key: 'posts',      label: 'Posty',     fmt: v => v.toLocaleString('pl-PL') },
+    likes:  { key: 'likes',      label: 'Lajki',     fmt: v => v.toLocaleString('pl-PL') },
+    meme:   { key: 'memeScore',  label: 'Mem Score', fmt: v => v.toLocaleString('pl-PL') },
+    online: { key: 'onlineDays', label: 'Dni online',fmt: v => v + ' d' },
+  };
+
+  function tierClass(t) { return (t || '').toLowerCase(); }
+
+  function render(tab) {
+    document.querySelectorAll('#rank-tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    const m = METRIC[tab];
+    const users = computeMetrics().sort((a,b) => b[m.key] - a[m.key]);
+    const myId = window.SC_USER.id;
+
+    // podium (top 3) — layout: #2, #1, #3
+    const p = document.getElementById('podium');
+    const [u1, u2, u3] = users;
+    const card = (u, rank) => `
+      <a class="podium-card p${rank}" href="profil.html?u=${u.id}">
+        <div class="podium-rank">${rank}</div>
+        <div class="podium-av" style="background:${u.color};">${u.initials}</div>
+        <h4>${u.name}${u.id === myId ? ' (Ty)' : ''}</h4>
+        <div class="lvl">LVL ${u.level} · ${u.tier}</div>
+        <div class="score">${m.fmt(u[m.key])}</div>
+        <div class="score-label">${m.label}</div>
+      </a>`;
+    p.innerHTML = card(u2, 2) + card(u1, 1) + card(u3, 3);
+
+    // list (4..end)
+    const rest = users.slice(3);
+    const list = document.getElementById('rank-list');
+    list.innerHTML = rest.map((u, i) => {
+      const pos = i + 4;
+      const delta = u.delta;
+      const dClass = delta > 0 ? 'up' : delta < 0 ? 'down' : 'same';
+      const dChar  = delta > 0 ? '▲' : delta < 0 ? '▼' : '—';
+      const dNum   = delta === 0 ? '' : Math.abs(delta);
+      return `
+        <a class="rank-row ${u.id === myId ? 'me-row' : ''}" href="profil.html?u=${u.id}">
+          <span class="rank-pos">#${pos}</span>
+          <div class="av-md" style="background:${u.color};width:40px;height:40px;font-size:13px;">${u.initials}</div>
+          <div>
+            <div class="rn-name">
+              ${u.name}${u.id === myId ? ' <span class="tier-badge legend">Ty</span>' : ''}
+              <span class="tier-badge ${tierClass(u.tier)}">${u.tier}</span>
+            </div>
+            <div class="rn-stats">LVL ${u.level} · ${u.posts} postów · ${u.likes.toLocaleString('pl-PL')} lajków · ${u.city}</div>
+          </div>
+          <span class="rank-score">${m.fmt(u[m.key])}</span>
+          <span class="rank-delta ${dClass}">${dChar} ${dNum}</span>
+        </a>`;
+    }).join('');
+
+    if (window.lucide) lucide.createIcons();
+  }
+
+  document.getElementById('rank-tabs').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-tab]');
+    if (b) render(b.dataset.tab);
+  });
+
+  render('rep');
+</script></body>
+</html>

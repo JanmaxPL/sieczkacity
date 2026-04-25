@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Powiadomienia — SieczkaCity 2.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script src="../shared.js"></script>
+<link rel="stylesheet" href="../theme.css">
+<style>
+  .notif-icon { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: var(--surface-2); color: var(--accent); flex-shrink: 0; }
+  .notif-icon i { width: 16px; height: 16px; }
+  .notif-text { font-size: 13px; line-height: 1.4; }
+  .notif-text b { color: var(--text); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div id="sc-layout"></div>
+  <h1 class="page-title">
+    <i data-lucide="bell"></i> Powiadomienia
+    <span class="sub" id="notif-sub"></span>
+    <button class="btn" id="mark-all" style="margin-left:12px;"><i data-lucide="check-check"></i> Oznacz wszystkie</button>
+  </h1>
+
+  <div class="card" style="padding: 0;">
+    <div id="notif-list"></div>
+  </div>
+</div>
+<script>
+  SC.renderBannerAndNav('forum');
+  let list = JSON.parse(JSON.stringify(SC.NOTIFICATIONS));
+
+  function pageHref(href) {
+    return href === 'index.html' ? '../index.html' : href;
+  }
+
+  function render() {
+    const unread = list.filter(n => n.unread).length;
+    document.getElementById('notif-sub').textContent = unread ? `${unread} nieprzeczytane` : 'wszystko przeczytane';
+    const host = document.getElementById('notif-list');
+    host.innerHTML = list.map((n, i) => {
+      const u = n.from === 'system' ? null : SC.getUser(n.from);
+      const avatar = u
+        ? `<div class="av-md" style="background:${u.color};">${u.initials}</div>`
+        : `<div class="notif-icon"><i data-lucide="${n.icon}"></i></div>`;
+      return `
+      <a class="li-row ${n.unread ? 'unread' : ''}" href="${pageHref(n.href)}" data-idx="${i}">
+        ${avatar}
+        <div class="notif-text">
+          ${u ? `<b>${u.name}</b> ` : '<b>System</b> '}
+          ${n.text}
+        </div>
+        <div class="li-meta">${n.time} temu</div>
+      </a>`;
+    }).join('');
+    if (window.lucide) lucide.createIcons();
+  }
+
+  document.getElementById('mark-all').addEventListener('click', () => {
+    list = list.map(n => ({ ...n, unread: false }));
+    render();
+    window.showToast('✅ Wszystkie oznaczone', 'jako przeczytane', 'good');
+  });
+
+  document.getElementById('notif-list').addEventListener('click', (e) => {
+    const row = e.target.closest('[data-idx]'); if (!row) return;
+    list[row.dataset.idx].unread = false;
+    // link zostanie wykonany przez przeglądarkę
+  });
+
+  render();
+</script></body>
+</html>

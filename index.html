@@ -1,16 +1,26 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SieczkaCity 2.0 — Mockup</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/index.css">
-<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
-<script src="shared.js"></script>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SieczkaCity 2.0 — Mockup</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/index.css">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="shared.js"></script>
+
+  <!-- EasyMDE -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.js"></script>
+
+  <!-- Marked (już używany wewnętrznie przez EasyMDE, ale na wszelki wypadek) -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/lib/marked.umd.js"></script>
+
 </head>
+
 <body>
 <div class="container">
 
@@ -122,18 +132,18 @@
     <div class="topnav-links">
       <a href="index.html" class="topnav-link"><i data-lucide="home"></i> Start</a>
       <a href="index.html" class="topnav-link active"><i data-lucide="message-square"></i> Forum</a>
-      <a href="artykuly.html" class="topnav-link"><i data-lucide="book-open"></i> Artykuły</a>
-      <a href="grupy.html" class="topnav-link"><i data-lucide="users"></i> Grupy</a>
-      <a href="memy.html" class="topnav-link"><i data-lucide="swords"></i> Memy</a>
-      <a href="gielda.html" class="topnav-link"><i data-lucide="trending-up"></i> Giełda</a>
-      <a href="ranking.html" class="topnav-link"><i data-lucide="bar-chart-3"></i> Ranking</a>
+      <a href="pages/artykuly.html" class="topnav-link"><i data-lucide="book-open"></i> Artykuły</a>
+      <a href="pages/grupy.html" class="topnav-link"><i data-lucide="users"></i> Grupy</a>
+      <a href="pages/memy.html" class="topnav-link"><i data-lucide="swords"></i> Memy</a>
+      <a href="pages/gielda.html" class="topnav-link"><i data-lucide="trending-up"></i> Giełda</a>
+      <a href="pages/ranking.html" class="topnav-link"><i data-lucide="bar-chart-3"></i> Ranking</a>
     </div>
     <div class="nav-actions">
-      <a href="gielda.html" class="sc-coin-chip" id="sc-coin-chip" title="SieczkaCoiny — przejdź do Giełdy"></a>
-      <a href="wiadomosci.html" class="icon-btn" title="Wiadomości"><i data-lucide="mail"></i><span class="badge-dot"></span></a>
-      <a href="powiadomienia.html" class="icon-btn" title="Powiadomienia"><i data-lucide="bell"></i><span class="badge-dot"></span></a>
-      <a href="zakladki.html" class="icon-btn" title="Zakładki"><i data-lucide="bookmark"></i></a>
-      <a href="ustawienia.html" class="icon-btn" title="Ustawienia"><i data-lucide="settings"></i></a>
+      <a href="pages/gielda.html" class="sc-coin-chip" id="sc-coin-chip" title="SieczkaCoiny — przejdź do Giełdy"></a>
+      <a href="pages/wiadomosci.html" class="icon-btn" title="Wiadomości"><i data-lucide="mail"></i><span class="badge-dot"></span></a>
+      <a href="pages/powiadomienia.html" class="icon-btn" title="Powiadomienia"><i data-lucide="bell"></i><span class="badge-dot"></span></a>
+      <a href="pages/zakladki.html" class="icon-btn" title="Zakładki"><i data-lucide="bookmark"></i></a>
+      <a href="pages/ustawienia.html" class="icon-btn" title="Ustawienia"><i data-lucide="settings"></i></a>
       <button class="icon-btn" id="inv-open" title="Ekwipunek"><i data-lucide="backpack"></i></button>
       <div class="theme-picker-wrap">
         <button class="icon-btn" id="theme-toggle" title="Zmień motyw"><i data-lucide="palette"></i></button>
@@ -145,7 +155,7 @@
             <button class="tp-swatch" data-theme-set="matrix" style="--sw1:#00ff41;--sw2:#39ff14;--swbg:#000;"><span></span><em>Matrix</em></button>
             <button class="tp-swatch" data-theme-set="cosmos" style="--sw1:#a855f7;--sw2:#ec4899;--swbg:#050816;"><span></span><em>Cosmos</em></button>
             <button class="tp-swatch" data-theme-set="y2k" style="--sw1:#ff71ce;--sw2:#01cdfe;--swbg:#1a0b2e;"><span></span><em>Y2K</em></button>
-            <button class="tp-swatch" data-theme-set="sakura" style="--sw1:#ffb7c5;--sw2:#ff6b9d;--swbg:#1a0a14;"><span></span><em>Sakura</em></button>
+            <button class="tp-swatch" data-theme-set="sakura" style="--sw1:#e95464;--sw2:#f2b84b;--swbg:#140d12;"><span></span><em>Sakura</em></button>
             <button class="tp-swatch" data-theme-set="mexico" style="--sw1:#e63946;--sw2:#f4a261;--swbg:#0d1a10;"><span></span><em>Mexico</em></button>
             <button class="tp-swatch" data-theme-set="ocean" style="--sw1:#06b6d4;--sw2:#3b82f6;--swbg:#061326;"><span></span><em>Ocean</em></button>
             <button class="tp-swatch" data-theme-set="cyberpunk" style="--sw1:#ff0080;--sw2:#00fff0;--swbg:#0a0014;"><span></span><em>Cyberpunk</em></button>
@@ -188,8 +198,8 @@
             </div>
           </div>
           <div class="switcher-footer">
-            <a href="ustawienia.html"><i data-lucide="settings"></i> Zarządzaj kontem</a>
-            <a href="profil.html?u=sieczka"><i data-lucide="user"></i> Mój profil</a>
+            <a href="pages/ustawienia.html"><i data-lucide="settings"></i> Zarządzaj kontem</a>
+            <a href="pages/profil.html?u=sieczka"><i data-lucide="user"></i> Mój profil</a>
           </div>
         </div>
       </div>
@@ -215,10 +225,10 @@
           <li><a href="#" class="active"><i data-lucide="flame"></i> Na czasie</a></li>
           <li><a href="index.html"><i data-lucide="home"></i> Strona główna</a></li>
           <li><a href="index.html"><i data-lucide="message-square"></i> Forum <span class="count">247</span></a></li>
-          <li><a href="artykuly.html"><i data-lucide="book-open"></i> Artykuły <span class="count">38</span></a></li>
-          <li><a href="grupy.html"><i data-lucide="users"></i> Grupy <span class="count">12</span></a></li>
-          <li><a href="memy.html" class="meme-link"><i data-lucide="swords"></i> Wojna na Memy <span class="count hot-count">LIVE</span></a></li>
-          <li><a href="wiadomosci.html"><i data-lucide="mail"></i> Wiadomości</a></li>
+          <li><a href="pages/artykuly.html"><i data-lucide="book-open"></i> Artykuły <span class="count">38</span></a></li>
+          <li><a href="pages/grupy.html"><i data-lucide="users"></i> Grupy <span class="count">12</span></a></li>
+          <li><a href="pages/memy.html" class="meme-link"><i data-lucide="swords"></i> Wojna na Memy <span class="count hot-count">LIVE</span></a></li>
+          <li><a href="pages/wiadomosci.html"><i data-lucide="mail"></i> Wiadomości</a></li>
         </ul>
       </div>
 
@@ -267,9 +277,9 @@
       <div class="card">
         <h3>Skróty</h3>
         <ul class="nav-list">
-          <li><a href="zakladki.html"><i data-lucide="bookmark"></i> Zapisane</a></li>
-          <li><a href="ranking.html"><i data-lucide="trophy"></i> Ranking</a></li>
-          <li><a href="ustawienia.html"><i data-lucide="settings"></i> Ustawienia</a></li>
+          <li><a href="pages/zakladki.html"><i data-lucide="bookmark"></i> Zapisane</a></li>
+          <li><a href="pages/ranking.html"><i data-lucide="trophy"></i> Ranking</a></li>
+          <li><a href="pages/ustawienia.html"><i data-lucide="settings"></i> Ustawienia</a></li>
         </ul>
       </div>
     </aside>
@@ -729,7 +739,7 @@
           <code style="color:var(--accent);">score = W × 10 − L × 2</code><br>
           Za każdą wygraną w Wojnie na Memy dostajesz <b>+10 pkt</b>, za przegraną tracisz <b>‒2 pkt</b>. WR to procent wygranych pojedynków. Punkty są per subprofil i odnawiają się co sezon.
         </div>
-        <a href="memy.html" class="btn-primary" style="width:100%;justify-content:center;margin-top:10px;background:linear-gradient(135deg,#ec4899,#8b5cf6);text-decoration:none;">
+        <a href="pages/memy.html" class="btn-primary" style="width:100%;justify-content:center;margin-top:10px;background:linear-gradient(135deg,#ec4899,#8b5cf6);text-decoration:none;">
           <i data-lucide="swords"></i> Zagraj
         </a>
       </div>
@@ -893,6 +903,5 @@
 <script src="js/rewards-inventory.js"></script>
 <script src="js/bookmarks.js"></script>
 <script src="js/views.js"></script>
-<script data-pplx-inline-edit src="js/perplexity-inline.js"></script>
 </body>
 </html>

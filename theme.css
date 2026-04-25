@@ -57,12 +57,41 @@
              radial-gradient(circle at 80% 20%, rgba(5,255,161,0.08), transparent 50%);
 }
 [data-theme="sakura"] {
-  --bg: #1a0a14; --surface: #2a121d; --surface-2: #3a1a2a; --border: #5c2a42;
-  --text: #ffe4ec; --text-dim: #e8a8bf; --accent: #ffb7c5; --accent-2: #ff6b9d;
-  --success: #7dd3a8; --danger: #e85d75; --warning: #f5cbcf;
-  --bg-glow: radial-gradient(circle at 20% 10%, rgba(255,183,197,0.18), transparent 55%),
-             radial-gradient(circle at 85% 80%, rgba(255,107,157,0.10), transparent 55%),
-             radial-gradient(circle at 50% 50%, rgba(255,240,245,0.04), transparent 60%);
+  --bg: #140d12; --surface: #21161b; --surface-2: #302127; --border: #6f3f4d;
+  --text: #fff7f7; --text-dim: #d8b8bd; --accent: #e95464; --accent-2: #f2b84b;
+  --success: #2f9e74; --danger: #d63d4f; --warning: #f2b84b;
+  --bg-glow: radial-gradient(circle at 18% 8%, rgba(233,84,100,0.20), transparent 42%),
+             radial-gradient(circle at 86% 18%, rgba(242,184,75,0.12), transparent 36%),
+             linear-gradient(135deg, rgba(255,247,247,0.035), transparent 34%, rgba(111,63,77,0.12) 100%);
+}
+[data-theme="sakura"] .topnav {
+  background: rgba(33,22,27,0.88);
+  border-color: rgba(233,84,100,0.38);
+}
+[data-theme="sakura"] .topnav-link.active,
+[data-theme="sakura"] .tab-bar button.active,
+[data-theme="sakura"] .btn.primary {
+  background: linear-gradient(135deg, #e95464, #b5263b);
+  color: #fff;
+}
+[data-theme="sakura"] .logo-mark,
+[data-theme="sakura"] .bk-icon {
+  background: linear-gradient(135deg, #e95464, #f2b84b);
+  color: #fff;
+}
+[data-theme="sakura"] .card,
+[data-theme="sakura"] .meme-card,
+[data-theme="sakura"] .market-table,
+[data-theme="sakura"] .rank-list {
+  box-shadow: 0 10px 30px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,247,247,0.035);
+}
+[data-theme="sakura"] .banner-window {
+  fill: #f2b84b;
+  opacity: 0.62;
+}
+[data-theme="sakura"] .banner-window-dim {
+  fill: #e95464;
+  opacity: 0.45;
 }
 [data-theme="mexico"] {
   --bg: #0d1a10; --surface: #14261a; --surface-2: #1d3524; --border: #2d5038;

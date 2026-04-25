@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zakładki — SieczkaCity 2.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script src="../shared.js"></script>
+<link rel="stylesheet" href="../theme.css">
+<style>
+  .bk-row { display: flex; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--border); text-decoration: none; color: inherit; transition: background .12s; }
+  .bk-row:hover { background: var(--surface-2); }
+  .bk-row:last-child { border-bottom: 0; }
+  .bk-icon { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; flex-shrink: 0; }
+  .bk-title { font-weight: 700; font-size: 14px; margin-bottom: 2px; }
+  .bk-meta { font-size: 11px; color: var(--text-dim); }
+  .bk-kind { font-size: 10px; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); color: var(--text-dim); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div id="sc-layout"></div>
+  <h1 class="page-title">
+    <i data-lucide="bookmark"></i> Zakładki
+    <span class="sub" id="bk-sub"></span>
+    <button class="btn danger" id="clear-all" style="margin-left:12px;"><i data-lucide="trash-2"></i> Wyczyść wszystkie</button>
+  </h1>
+
+  <div class="card" style="padding: 0;" id="bk-host"></div>
+</div>
+<script>
+  SC.renderBannerAndNav('forum');
+  const iconByKind = { thread: 'message-square', article: 'book-open', post: 'hash' };
+  function pageHref(href) {
+    if (!href || href === '#') return '#';
+    return href === 'index.html' ? '../index.html' : href;
+  }
+  function render() {
+    const list = SC.getBookmarks();
+    document.getElementById('bk-sub').textContent = list.length ? `${list.length} zapisanych` : 'pusto';
+    const host = document.getElementById('bk-host');
+    if (!list.length) {
+      host.innerHTML = `
+        <div class="empty-state">
+          <div class="es-icon">📑</div>
+          <div style="margin-bottom:10px;">Brak zakładek. Klikaj ikonę zakładki przy postach, artykułach i wątkach grupowych.</div>
+          <a class="btn primary" href="../index.html"><i data-lucide="message-square"></i> Przejdź na forum</a>
+        </div>`;
+      if (window.lucide) lucide.createIcons();
+      return;
+    }
+    host.innerHTML = list.map(b => `
+      <a class="bk-row" href="${pageHref(b.href)}">
+        <div class="bk-icon"><i data-lucide="${iconByKind[b.kind] || 'bookmark'}"></i></div>
+        <div style="flex:1;">
+          <div class="bk-title">${b.title}</div>
+          <div class="bk-meta">${b.meta || ''} · zapisano ${new Date(b.savedAt).toLocaleString('pl-PL')}</div>
+        </div>
+        <span class="bk-kind">${b.kind}</span>
+        <button class="btn danger" data-rm="${b.id}" style="padding:6px 10px;font-size:11px;"><i data-lucide="x"></i></button>
+      </a>`).join('');
+    if (window.lucide) lucide.createIcons();
+  }
+  document.getElementById('bk-host').addEventListener('click', (e) => {
+    const rm = e.target.closest('[data-rm]');
+    if (!rm) return;
+    e.preventDefault(); e.stopPropagation();
+    SC.toggleBookmark({ id: rm.dataset.rm });
+    window.showToast('↩ Usunięto zakładkę', '', '');
+    render();
+  });
+  document.getElementById('clear-all').addEventListener('click', () => {
+    localStorage.setItem('sc-bookmarks-v1', '[]');
+    window.showToast('🗑 Wyczyszczono zakładki', '', '');
+    render();
+  });
+  render();
+</script></body>
+</html>

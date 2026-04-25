@@ -1,4 +1,4 @@
-/* ==========================================================
+﻿/* ==========================================================
    SieczkaCity 2.0 — wspólny stan i layout
    Persystencja w localStorage.
    ========================================================== */
@@ -341,22 +341,32 @@ function renderCoinChip() {
 
 // --- LAYOUT: banner + topbar (wspólny) ------------------------------
 const NAV_LINKS = [
-  { key: 'start',  label: 'Start',      icon: 'home',          href: 'index.html' },
-  { key: 'forum',  label: 'Forum',      icon: 'message-square', href: 'index.html' },
-  { key: 'art',    label: 'Artykuły',   icon: 'book-open',     href: 'artykuly.html' },
-  { key: 'grupy',  label: 'Grupy',      icon: 'users',         href: 'grupy.html' },
-  { key: 'memy',   label: 'Memy',       icon: 'swords',        href: 'memy.html' },
-  { key: 'gielda', label: 'Giełda',     icon: 'trending-up',   href: 'gielda.html' },
-  { key: 'ranking',label: 'Ranking',    icon: 'bar-chart-3',   href: 'ranking.html' },
+  { key: 'start',  label: 'Start',      icon: 'home',          page: 'index.html', root: true },
+  { key: 'forum',  label: 'Forum',      icon: 'message-square', page: 'index.html', root: true },
+  { key: 'art',    label: 'Artykuły',   icon: 'book-open',      page: 'artykuly.html' },
+  { key: 'grupy',  label: 'Grupy',      icon: 'users',          page: 'grupy.html' },
+  { key: 'memy',   label: 'Memy',       icon: 'swords',         page: 'memy.html' },
+  { key: 'gielda', label: 'Giełda',     icon: 'trending-up',    page: 'gielda.html' },
+  { key: 'ranking',label: 'Ranking',    icon: 'bar-chart-3',    page: 'ranking.html' },
 ];
+
+function isPagesView() {
+  return location.pathname.replace(/\\/g, '/').includes('/pages/');
+}
+
+function pageHref(page, rootPage = false) {
+  if (rootPage) return isPagesView() ? '../' + page : page;
+  return isPagesView() ? page : 'pages/' + page;
+}
 
 function renderBannerAndNav(activeKey) {
   const host = document.getElementById('sc-layout');
   if (!host) return;
   const unreadNotif = NOTIFICATIONS.filter(n => n.unread).length;
   const unreadMsg = CONVERSATIONS.reduce((s, c) => s + c.unread, 0);
+  const profileHref = pageHref('profil.html') + '?u=' + encodeURIComponent(window.SC_USER.id);
   host.innerHTML = `
-  <a href="index.html" class="site-banner" aria-label="SieczkaCity — Razem lepiej">
+  <a href="${pageHref('index.html', true)}" class="site-banner" aria-label="SieczkaCity — Razem lepiej">
     <svg viewBox="0 0 1600 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs>
         <linearGradient id="banner-bg" x1="0" y1="0" x2="0" y2="1">
@@ -409,19 +419,19 @@ function renderBannerAndNav(activeKey) {
   </a>
 
   <nav class="topnav">
-    <a href="index.html" class="logo">
+    <a href="${pageHref('index.html', true)}" class="logo">
       <div class="logo-mark">S</div>
       SieczkaCity<span class="v">2.0</span>
     </a>
     <div class="topnav-links">
-      ${NAV_LINKS.map(l => `<a href="${l.href}" class="topnav-link ${l.key === activeKey ? 'active' : ''}"><i data-lucide="${l.icon}"></i> ${l.label}</a>`).join('')}
+      ${NAV_LINKS.map(l => `<a href="${pageHref(l.page, l.root)}" class="topnav-link ${l.key === activeKey ? 'active' : ''}"><i data-lucide="${l.icon}"></i> ${l.label}</a>`).join('')}
     </div>
     <div class="nav-actions">
-      <a href="gielda.html" class="sc-coin-chip" id="sc-coin-chip" title="SieczkaCoiny"></a>
-      <a href="wiadomosci.html" class="icon-btn" title="Wiadomości"><i data-lucide="mail"></i>${unreadMsg ? `<span class="badge-dot">${unreadMsg}</span>` : ''}</a>
-      <a href="powiadomienia.html" class="icon-btn" title="Powiadomienia"><i data-lucide="bell"></i>${unreadNotif ? `<span class="badge-dot">${unreadNotif}</span>` : ''}</a>
-      <a href="zakladki.html" class="icon-btn" title="Zakładki"><i data-lucide="bookmark"></i></a>
-      <a href="ustawienia.html" class="icon-btn" title="Ustawienia"><i data-lucide="settings"></i></a>
+      <a href="${pageHref('gielda.html')}" class="sc-coin-chip" id="sc-coin-chip" title="SieczkaCoiny"></a>
+      <a href="${pageHref('wiadomosci.html')}" class="icon-btn" title="Wiadomości"><i data-lucide="mail"></i>${unreadMsg ? `<span class="badge-dot">${unreadMsg}</span>` : ''}</a>
+      <a href="${pageHref('powiadomienia.html')}" class="icon-btn" title="Powiadomienia"><i data-lucide="bell"></i>${unreadNotif ? `<span class="badge-dot">${unreadNotif}</span>` : ''}</a>
+      <a href="${pageHref('zakladki.html')}" class="icon-btn" title="Zakładki"><i data-lucide="bookmark"></i></a>
+      <a href="${pageHref('ustawienia.html')}" class="icon-btn" title="Ustawienia"><i data-lucide="settings"></i></a>
       <div class="theme-picker-wrap">
         <button class="icon-btn" id="theme-toggle" title="Motyw"><i data-lucide="palette"></i></button>
         <div class="theme-picker" id="theme-picker">
@@ -432,7 +442,7 @@ function renderBannerAndNav(activeKey) {
             <button class="tp-swatch" data-theme-set="matrix" style="--sw1:#00ff41;--sw2:#39ff14;--swbg:#000;"><span></span><em>Matrix</em></button>
             <button class="tp-swatch" data-theme-set="cosmos" style="--sw1:#a855f7;--sw2:#ec4899;--swbg:#050816;"><span></span><em>Cosmos</em></button>
             <button class="tp-swatch" data-theme-set="y2k" style="--sw1:#ff71ce;--sw2:#01cdfe;--swbg:#1a0b2e;"><span></span><em>Y2K</em></button>
-            <button class="tp-swatch" data-theme-set="sakura" style="--sw1:#ffb7c5;--sw2:#ff6b9d;--swbg:#1a0a14;"><span></span><em>Sakura</em></button>
+            <button class="tp-swatch" data-theme-set="sakura" style="--sw1:#e95464;--sw2:#f2b84b;--swbg:#140d12;"><span></span><em>Sakura</em></button>
             <button class="tp-swatch" data-theme-set="mexico" style="--sw1:#e63946;--sw2:#f4a261;--swbg:#0d1a10;"><span></span><em>Mexico</em></button>
             <button class="tp-swatch" data-theme-set="ocean" style="--sw1:#06b6d4;--sw2:#3b82f6;--swbg:#061326;"><span></span><em>Ocean</em></button>
             <button class="tp-swatch" data-theme-set="cyberpunk" style="--sw1:#ff0080;--sw2:#00fff0;--swbg:#0a0014;"><span></span><em>Cyberpunk</em></button>
@@ -442,7 +452,7 @@ function renderBannerAndNav(activeKey) {
           </div>
         </div>
       </div>
-      <a href="profil.html?u=${window.SC_USER.id}" class="avatar" style="background:${window.SC_USER.avatarColor};" title="Mój profil">${window.SC_USER.initials}</a>
+      <a href="${profileHref}" class="avatar" style="background:${window.SC_USER.avatarColor};" title="Mój profil">${window.SC_USER.initials}</a>
     </div>
   </nav>`;
 
@@ -480,3 +490,90 @@ window.SC = {
   getBookmarks, toggleBookmark, isBookmarked,
   getMemeScores, voteMeme, getUser,
 };
+
+// ==================== MARKDOWN EDITOR ====================
+window.SC = window.SC || {};
+
+const POPULAR_EMOJIS = [
+  '😂','🔥','🌯','🍕','🍔','💀','🚀','❤️','👍','👀',
+  '🤔','😎','🥲','🧠','⚡','🎯','💥','📈','🥶','😤','🍺','🏆','⭐','💎'
+];
+
+function createMarkdownEditor(textareaId, options = {}) {
+  const defaults = {
+    spellChecker: false,
+    placeholder: "Napisz coś ciekawego... Markdown jest w pełni wspierany",
+    status: ['lines', 'words', 'cursor'],
+    maxLength: options.maxLength || 5000,           // elastyczny limit znaków
+    toolbar: [
+      "bold", "italic", "heading", "|",
+      "quote", "unordered-list", "ordered-list", "|",
+      "link", "image", "table", "|",
+      {
+        name: "youtube",
+        action: function(editor) {
+          const url = prompt("Wklej link do YouTube lub ID filmu:");
+          if (!url) return;
+          const videoId = url.includes("youtu") 
+            ? url.split("v=")[1]?.split("&")[0] || url.split("/").pop()
+            : url;
+          editor.codemirror.replaceSelection(`[youtube]${videoId}[/youtube]`);
+        },
+        className: "fa fa-youtube-play",
+        title: "Wstaw film z YouTube"
+      },
+      {
+        name: "emoji",
+        action: function(editor) {
+          showEmojiPicker(editor);
+        },
+        className: "fa fa-smile-o",
+        title: "Emotikony"
+      },
+      "|", "preview", "side-by-side", "fullscreen"
+    ],
+    previewRender: function(plainText) {
+      // Wsparcie dla [img]url[/img] i [youtube]id[/youtube]
+      let html = marked.parse(plainText);
+      html = html.replace(/\[img\](.*?)\[\/img\]/g, '<img src="$1" style="max-width:100%;border-radius:12px;">');
+      html = html.replace(/\[youtube\](.*?)\[\/youtube\]/g, 
+        '<iframe width="100%" height="420" src="https://www.youtube.com/embed/$1" frameborder="0" allowfullscreen></iframe>');
+      return html;
+    }
+  };
+
+  const editor = new EasyMDE({ ...defaults, ...options, element: document.getElementById(textareaId) });
+  return editor;
+}
+
+function showEmojiPicker(editor) {
+  let picker = document.getElementById('sc-emoji-picker');
+  if (!picker) {
+    picker = document.createElement('div');
+    picker.id = 'sc-emoji-picker';
+    picker.style.cssText = 'position:absolute;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px;box-shadow:0 20px 40px rgba(0,0,0,0.4);display:grid;grid-template-columns:repeat(7,1fr);gap:8px;z-index:10000;';
+    document.body.appendChild(picker);
+
+    POPULAR_EMOJIS.forEach(emoji => {
+      const btn = document.createElement('button');
+      btn.textContent = emoji;
+      btn.style.cssText = 'font-size:28px;background:none;border:none;cursor:pointer;padding:4px;border-radius:8px;';
+      btn.onclick = () => {
+        editor.codemirror.replaceSelection(emoji);
+        picker.style.display = 'none';
+      };
+      picker.appendChild(btn);
+    });
+  }
+
+  // pozycjonowanie pod przyciskiem
+  const cm = editor.codemirror;
+  const coords = cm.cursorCoords();
+  picker.style.top = (coords.bottom + window.scrollY + 10) + 'px';
+  picker.style.left = (coords.left + window.scrollX) + 'px';
+  picker.style.display = picker.style.display === 'grid' ? 'none' : 'grid';
+}
+
+// Eksport do globalnego SC
+window.SC.createMarkdownEditor = createMarkdownEditor;
+window.SC.showEmojiPicker = showEmojiPicker;
